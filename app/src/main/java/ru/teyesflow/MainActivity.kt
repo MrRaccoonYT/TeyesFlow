@@ -24,6 +24,8 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private var loaded = false
     private var fileCb: ValueCallback<Array<Uri>>? = null
+    private var greetPlayed = false
+    private var greetPlayer: MediaPlayer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,6 +50,10 @@ class MainActivity : Activity() {
                 loaded = true
                 pushStatus()
                 Hub.main.postDelayed({ Hub.service?.push() }, 200)
+                if (!greetPlayed) {
+                    greetPlayed = true
+                    Hub.main.postDelayed({ playGreet() }, 450)
+                }
             }
         }
         web.webChromeClient = object : WebChromeClient() {
@@ -65,11 +71,12 @@ class MainActivity : Activity() {
         setContentView(web)
         Hub.activity = this
         web.loadUrl("file:///android_asset/launcher.html")
-        if (Config.obj(this).optBoolean("greet", true)) playGreet()
     }
 
     private fun playGreet() {
+        if (!Config.obj(this).optBoolean("greet", true)) return
         try {
+            greetPlayer?.release()
             val mp = MediaPlayer()
             val f = File(filesDir, "greet.mp3")
             if (f.exists()) mp.setDataSource(f.path)
@@ -78,10 +85,11 @@ class MainActivity : Activity() {
                 mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
                 afd.close()
             }
-            mp.setOnCompletionListener { it.release() }
-            mp.setOnErrorListener { p, _, _ -> p.release(); true }
+            mp.setOnCompletionListener { it.release(); greetPlayer = null }
+            mp.setOnErrorListener { p, _, _ -> p.release(); greetPlayer = null; true }
             mp.prepare()
             mp.start()
+            greetPlayer = mp
         } catch (e: Exception) { }
     }
 
@@ -167,6 +175,8 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         Hub.activity = null
+        try { greetPlayer?.release() } catch (e: Exception) { }
+        greetPlayer = null
         super.onDestroy()
     }
 }
