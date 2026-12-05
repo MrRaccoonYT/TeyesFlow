@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>TEYES FLOW</title>
+<style>
+:root{
+  --bg0:#05070d;--bg1:#0a0f1c;--bg2:#101828;--bg3:#16223a;
+  --line:#1d2a44;--line2:#2a3b5e;
+  --ink:#e8eefc;--mut:#8fa0bf;--dim:#5b6b8c;
+  --amber:#ffb020;--cyan:#2dd4ff;--red:#ff4d5e;--green:#3ddc84;--magenta:#ff4fd8;--lime:#b6ff3d;
+  --acc:#ffb020;--acc2:#2dd4ff;
+  --font:-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;
+  --disp:'Manrope',-apple-system,sans-serif;
+  --mono:'Consolas','Roboto Mono',monospace;
+}
+body[data-accent="cyan"]{--acc:#2dd4ff;--acc2:#ffb020}
+body[data-accent="magenta"]{--acc:#ff4fd8;--acc2:#2dd4ff}
+body[data-accent="lime"]{--acc:#b6ff3d;--acc2:#2dd4ff}
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--bg0);color:var(--ink);font-family:var(--font)}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--acc),var(--acc2));border-radius:5px}
+
+body{
+  background:
+    radial-gradient(900px 500px at 12% -10%, rgb(45 212 255 / .08), transparent 60%),
+    radial-gradient(800px 500px at 95% 100%, rgb(255 176 32 / .07), transparent 55%),
+    linear-gradient(180deg,#05070d,#070b14 70%);
+  display:flex;flex-direction:column;min-height:100vh;
+}
+
+/* top row */
+.top{padding:18px 22px 0;display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center}
+.clock{display:flex;flex-direction:column;line-height:1}
+.ck-big{font-family:var(--disp);font-size:72px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(135deg,var(--ink),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ck-date{font-size:15px;font-weight:700;color:var(--mut);text-transform:capitalize;margin-top:4px}
+.ck-loc{font-size:11px;color:var(--dim);margin-top:6px;display:flex;align-items:center;gap:6px;font-weight:700}
+.ck-loc i{width:7px;height:7px;border-radius:50%;background:var(--dim);display:inline-block}
+.ck-loc.on i{background:var(--green);box-shadow:0 0 8px var(--green)}
+
+.sysbar{display:flex;gap:14px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.chip{background:rgb(255 255 255 / .045);border:1px solid rgb(255 255 255 / .08);border-radius:11px;padding:8px 13px;font-size:12px;font-weight:700;color:var(--mut);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.chip svg{width:15px;height:15px}
+.chip b{color:var(--ink);font-family:var(--mono)}
+
+.setup-btn{background:transparent;border:1px solid var(--line2);color:var(--mut);font-family:var(--font);font-weight:800;font-size:11px;padding:8px 14px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:7px;letter-spacing:.08em;text-transform:uppercase}
+.setup-btn:hover{color:var(--acc);border-color:var(--acc)}
+.setup-btn svg{width:15px;height:15px}
+
+/* middle */
+.mid{flex:1;padding:20px 22px;display:grid;grid-template-columns:1fr 1fr;gap:20px;min-height:0}
+
+.nav-card{background:linear-gradient(160deg,rgba(45,212,255,.10),rgba(45,212,255,.02));border:1px solid rgb(45 212 255 / .22);border-radius:20px;padding:20px;display:flex;flex-direction:column;min-height:0;overflow:hidden;position:relative}
+.nav-card::before{content:'';position:absolute;top:-30%;right:-20%;width:60%;height:60%;background:radial-gradient(circle,rgb(45 212 255 / .15),transparent 70%);pointer-events:none}
+.nav-head{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:16px;position:relative}
+.nav-head svg{width:14px;height:14px}
+.nav-body{display:flex;gap:18px;align-items:center;position:relative}
+.nav-arrow{width:88px;height:88px;flex:none;border-radius:18px;display:grid;place-items:center;background:rgba(45,212,255,.14);border:1px solid rgb(45 212 255 / .4)}
+.nav-arrow svg{width:46px;height:46px;stroke:var(--cyan)}
+.nav-arrow.pulse{animation:navp 1s ease-in-out infinite}
+@keyframes navp{0%,100%{box-shadow:0 0 0 0 rgb(45 212 255 / .5)}50%{box-shadow:0 0 0 12px rgb(45 212 255 / 0)}}
+.nav-info{min-width:0;flex:1}
+.nav-dist{font-family:var(--mono);font-size:46px;font-weight:800;color:var(--cyan);line-height:1}
+.nav-st{font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px}
+.nav-meta{font-size:13px;font-weight:700;color:var(--mut);margin-top:8px;font-family:var(--mono)}
+.nav-prog{height:4px;border-radius:3px;background:#1b2740;margin-top:14px;overflow:hidden}
+.nav-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green))}
+.nav-idle{display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:1;text-align:center;color:var(--mut);position:relative}
+.nav-idle svg{width:60px;height:60px;stroke:var(--dim);opacity:.6}
+.nav-idle p{font-size:14px;font-weight:700;max-width:280px}
+.nav-idle button{background:var(--cyan);color:#0a0f1c;border:none;font-weight:800;padding:11px 22px;border-radius:11px;cursor:pointer;font-family:var(--font);font-size:13px}
+.nav-card.idle .nav-body{display:none}
+.nav-card.idle .nav-idle{display:flex}
+.nav-card.idle .nav-prog{display:none}
+
+.mu-card{background:linear-gradient(160deg,rgba(255,79,216,.10),rgba(255,79,216,.02));border:1px solid rgb(255 79 216 / .22);border-radius:20px;padding:20px;display:flex;gap:18px;align-items:center;position:relative;overflow:hidden}
+.mu-card::before{content:'';position:absolute;inset:0;background:radial-gradient(300px 200px at 80% 0%,rgb(255 79 216 / .12),transparent 70%);pointer-events:none}
+.mu-cover{width:140px;height:140px;flex:none;border-radius:16px;background:linear-gradient(135deg,#ff4fd8,#2dd4ff);background-size:cover;background-position:center;box-shadow:0 10px 26px rgb(0 0 0 / .45);position:relative}
+.mu-meta{min-width:0;flex:1;position:relative}
+.mu-title{font-size:22px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-artist{font-size:14px;font-weight:600;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.mu-times{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:14px}
+.mu-prog{height:4px;border-radius:3px;background:#1b2740;margin-top:4px;overflow:hidden}
+.mu-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--magenta),var(--acc))}
+.mu-ctl{display:flex;gap:10px;margin-top:16px;align-items:center}
+.mu-btn{width:46px;height:46px;border-radius:50%;border:1px solid rgb(255 255 255 / .12);background:rgb(255 255 255 / .06);color:var(--mut);cursor:pointer;display:grid;place-items:center}
+.mu-btn:active{transform:scale(.92)}
+.mu-btn svg{width:18px;height:18px}
+.mu-btn.play{width:56px;height:56px;background:var(--magenta);border-color:var(--magenta);color:#0a0f1c}
+.mu-btn.play svg{width:22px;height:22px}
+
+/* grid */
+.grid{padding:0 22px 22px;display:grid;grid-template-columns:repeat(8,1fr);gap:14px}
+.grid.cols6{grid-template-columns:repeat(6,1fr)}
+.tile{background:rgb(255 255 255 / .045);border:1px solid rgb(255 255 255 / .09);border-radius:16px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;transition:.15s;min-height:110px}
+.tile:hover{border-color:var(--tc,var(--acc));transform:translateY(-3px);background:rgb(255 255 255 / .07)}
+.tile:active{transform:scale(.97)}
+.tile .ti{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--tc,var(--acc));box-shadow:0 5px 14px rgb(0 0 0 / .35)}
+.tile .ti svg{width:24px;height:24px;stroke:#0a0f1c}
+.tile span{font-size:13px;font-weight:800;color:var(--ink);white-space:nowrap}
+
+/* bottom dock */
+.dock{background:linear-gradient(180deg,transparent,rgba(5,7,13,.85));border-top:1px solid var(--line);padding:12px 22px;display:flex;gap:12px;align-items:center}
+.dock .group{display:flex;align-items:center;gap:10px;flex:1;min-width:140px}
+.dock svg{width:20px;height:20px;stroke:var(--mut);flex:none}
+.dock input[type=range]{-webkit-appearance:none;flex:1;height:6px;border-radius:4px;background:linear-gradient(90deg,var(--acc) var(--fill,50%),#22304d var(--fill,50%));cursor:pointer}
+.dock input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--acc);border:2px solid #0a0f1c;box-shadow:0 0 12px rgb(255 176 32/.6)}
+.dock .val{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--mut);width:40px;text-align:right}
+.dock-btn{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line2);background:rgb(255 255 255 / .05);color:var(--mut);cursor:pointer;display:grid;place-items:center}
+.dock-btn:active{transform:scale(.92);color:var(--acc)}
+.dock-btn svg{width:20px;height:20px}
+.dock-btn.home{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0a0f1c;border:none;box-shadow:0 6px 18px rgb(255 176 32 / .3)}
+.dock-btn.home:hover{color:#0a0f1c}
+
+.speed-pill{display:flex;align-items:center;gap:10px;background:rgb(255 255 255 / .045);border:1px solid rgb(255 255 255 / .08);border-radius:13px;padding:7px 14px}
+.speed-pill b{font-family:var(--mono);font-size:24px;font-weight:800;color:var(--amber)}
+.speed-pill span{font-size:10px;font-weight:800;color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+.gps-dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.gps-dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
+
+/* settings overlay */
+.overlay{position:fixed;inset:0;background:rgba(4,6,11,.88);backdrop-filter:blur(14px);z-index:100;display:none;overflow-y:auto;padding:40px 30px}
+.overlay.on{display:block}
+.scard{max-width:700px;margin:0 auto;background:linear-gradient(180deg,var(--bg1),rgb(10 15 28/.6));border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.scard h2{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.scard h2 svg{width:13px;height:13px;stroke:var(--acc)}
+.srow{display:flex;align-items:center;gap:12px;padding:10px 0}
+.srow label{flex:1;font-size:14px;font-weight:700;color:var(--mut)}
+.sw{width:52px;height:28px;flex:none;border-radius:15px;border:1px solid var(--line2);background:#1b2740;cursor:pointer;position:relative;transition:.2s}
+.sw .knob{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--dim);transition:.2s}
+.sw[aria-checked="true"]{background:var(--acc);border-color:var(--acc)}
+.sw[aria-checked="true"] .knob{left:26px;background:#0a0f1c}
+.prow{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid rgb(29 42 68/.6)}
+.prow:last-child{border-bottom:none}
+.pdot{width:10px;height:10px;flex:none;border-radius:50%;background:var(--red);box-shadow:0 0 8px rgb(255 77 94/.5)}
+.pdot.ok{background:var(--green);box-shadow:0 0 8px rgb(61 220 132/.5)}
+.prow .pn{flex:1;min-width:0}
+.prow .pn b{font-size:13px;font-weight:800;display:block}
+.prow .pn span{font-size:11px;color:var(--dim);font-weight:600}
+.pbtn{border:1px solid var(--line2);background:var(--bg2);color:var(--acc);font-weight:800;font-size:11px;padding:9px 13px;border-radius:10px;cursor:pointer;font-family:var(--font);flex:none}
+.pbtn:active{transform:scale(.95)}
+.swatches{display:flex;gap:10px}
+.swatch{width:38px;height:38px;border-radius:12px;border:2px solid transparent;cursor:pointer}
+.swatch[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 14px rgb(255 255 255 / .25)}
+.swatch[data-accent="amber"]{background:linear-gradient(135deg,#ffb020,#2dd4ff)}
+.swatch[data-accent="cyan"]{background:linear-gradient(135deg,#2dd4ff,#ffb020)}
+.swatch[data-accent="magenta"]{background:linear-gradient(135deg,#ff4fd8,#2dd4ff)}
+.swatch[data-accent="lime"]{background:linear-gradient(135deg,#b6ff3d,#2dd4ff)}
+.hint{font-size:11px;color:var(--dim);font-weight:600;line-height:1.5;margin-top:6px}
+.big-btn{width:100%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0a0f1c;border:none;font-family:var(--font);font-weight:800;font-size:14px;padding:16px;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px}
+.big-btn:active{transform:scale(.98)}
+.big-btn.ghost{background:var(--bg2);color:var(--ink);border:1px solid var(--line2)}
+.big-btn.danger{background:transparent;color:var(--red);border:1px solid rgb(255 77 94 / .35)}
+.safe{display:flex;flex-wrap:wrap;gap:8px}
+.safe span{font-size:10.5px;font-weight:800;color:var(--green);border:1px solid rgb(61 220 132/.35);background:rgb(61 220 132/.07);padding:6px 10px;border-radius:99px}
+.close-x{position:sticky;top:10px;float:right;background:var(--bg2);border:1px solid var(--line2);color:var(--mut);width:40px;height:40px;border-radius:50%;cursor:pointer;display:grid;place-items:center;margin-bottom:10px;z-index:1}
+.close-x:hover{color:var(--acc);border-color:var(--acc)}
+.close-x svg{width:18px;height:18px}
+
+@media (max-width:1024px){
+  .mid{grid-template-columns:1fr;gap:14px}
+  .grid{grid-template-columns:repeat(4,1fr)}
+  .ck-big{font-size:48px}
+}
+</style>
+</head>
+<body data-accent="amber">
+
+<div class="top">
+  <div class="clock">
+    <div class="ck-big" id="ckTime">00:00</div>
+    <div class="ck-date" id="ckDate">—</div>
+    <div class="ck-loc" id="ckLoc"><i></i><span id="ckLocTxt">GPS не подключен</span></div>
+  </div>
+  <div class="sysbar">
+    <div class="chip" id="chipSpeed"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 15l4-6"/><path d="M3.5 15a9 9 0 1 1 17 0"/></svg><b id="chipSpd">0</b> км/ч</div>
+    <div class="chip" id="chipVol"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><b id="chipVol">65%</b></div>
+    <div class="chip" id="chipBr"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><b id="chipBr">80%</b></div>
+    <button class="setup-btn" id="openSetup"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>Настройка</button>
+  </div>
+</div>
+
+<div class="mid">
+  <div class="nav-card idle" id="navCard">
+    <div class="nav-head"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>НАВИГАЦИЯ · ЯНДЕКС</div>
+    <div class="nav-body">
+      <div class="nav-arrow" id="navArrow"></div>
+      <div class="nav-info">
+        <div class="nav-dist" id="navDist">0 м</div>
+        <div class="nav-st" id="navSt">—</div>
+        <div class="nav-meta" id="navMeta">—</div>
+      </div>
+    </div>
+    <div class="nav-idle">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+      <p id="navIdleMsg">Запусти маршрут в Яндекс Навигаторе — и здесь появится куда ехать</p>
+      <button data-k="nav">Открыть Навигатор</button>
+    </div>
+    <div class="nav-prog"><i id="navProg"></i></div>
+  </div>
+
+  <div class="mu-card">
+    <div class="mu-cover" id="muCover"></div>
+    <div class="mu-meta">
+      <div class="mu-title" id="muTitle">Ничего не играет</div>
+      <div class="mu-artist" id="muArtist">запусти музыку на магнитоле</div>
+      <div class="mu-times"><span id="muCur">0:00</span><span id="muDur">0:00</span></div>
+      <div class="mu-prog"><i id="muProg"></i></div>
+      <div class="mu-ctl">
+        <button class="mu-btn" id="muPrev" aria-label="Назад"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="19 20 9 12 19 4"/><rect x="5" y="5" width="2" height="14"/></svg></button>
+        <button class="mu-btn play" id="muPlay" aria-label="Пуск/пауза"><span id="muPlayIco"></span></button>
+        <button class="mu-btn" id="muNext" aria-label="Вперёд"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 4 15 12 5 20"/><rect x="17" y="5" width="2" height="14"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="dock">
+  <div class="group"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><input type="range" id="volR" min="0" max="100" value="65"><span class="val" id="volV">65%</span></div>
+  <div class="group"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><input type="range" id="brR" min="25" max="100" value="80"><span class="val" id="brV">80%</span></div>
+  <button class="dock-btn" id="muteB" aria-label="Без звука"><span id="muteIco"></span></button>
+  <button class="dock-btn" data-k="phone" aria-label="Телефон"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg></button>
+  <button class="dock-btn home" id="homeB" aria-label="Выйти в штатный Teyes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg></button>
+</div>
+
+<div class="overlay" id="setup">
+  <button class="close-x" id="closeSetup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+
+  <div class="scard">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Разрешения</h2>
+    <div class="prow"><span class="pdot" id="dNotif"></span><div class="pn"><b>Доступ к уведомлениям</b><span>нужен для виджета навигации и музыки</span></div><button class="pbtn" data-req="notif">Открыть</button></div>
+    <div class="prow"><span class="pdot" id="dLoc"></span><div class="pn"><b>Местоположение</b><span>GPS-скорость</span></div><button class="pbtn" data-req="location">Открыть</button></div>
+    <div class="prow"><span class="pdot" id="dWrite"></span><div class="pn"><b>Изменение системных настроек</b><span>для ползунка яркости</span></div><button class="pbtn" data-req="write">Открыть</button></div>
+  </div>
+
+  <div class="scard">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Стиль</h2>
+    <div class="srow"><label>Акцент</label>
+      <div class="swatches">
+        <button class="swatch" data-accent="amber" aria-pressed="true"></button>
+        <button class="swatch" data-accent="cyan" aria-pressed="false"></button>
+        <button class="swatch" data-accent="magenta" aria-pressed="false"></button>
+        <button class="swatch" data-accent="lime" aria-pressed="false"></button>
+      </div>
+    </div>
+    <div class="srow"><label>Крупная сетка (6 колонок)</label><button class="sw" id="swGrid" role="switch" aria-checked="false"><span class="knob"></span></button></div>
+    <div class="srow"><label>Звуки нажатий</label><button class="sw" id="swSound" role="switch" aria-checked="true"><span class="knob"></span></button></div>
+  </div>
+
+  <div class="scard">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Приложения быстрого запуска</h2>
+    <div class="srow"><label>Пакет навигатора</label><input type="text" id="pkgNav" style="background:var(--bg2);border:1px solid var(--line2);color:var(--ink);font-family:var(--mono);font-size:11px;padding:8px;border-radius:8px;flex:2"></div>
+    <div class="srow"><label>Пакет музыки</label><input type="text" id="pkgMusic" style="background:var(--bg2);border:1px solid var(--line2);color:var(--ink);font-family:var(--mono);font-size:11px;padding:8px;border-radius:8px;flex:2"></div>
+    <div class="hint">Пакет виден в Настройки Android → Приложения → (нужное приложение). Телефон и «Домой» работают всегда.</div>
+  </div>
+
+  <div class="scard">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 13.5"/></svg>Поведение</h2>
+    <div class="srow"><label>Автозапуск DataService при старте магнитолы</label><button class="sw" id="swAuto" role="switch" aria-checked="false"><span class="knob"></span></button></div>
+    <div class="hint">По умолчанию ВЫКЛ — TEYES FLOW не стартует сам. Включи, если хочешь, чтобы данные GPS и уведомлений собирались в фоне.</div>
+  </div>
+
+  <div class="scard">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Безопасность</h2>
+    <div class="safe"><span>Без root</span><span>НЕ заменяет штатный лаунчер</span><span>Удаляется как приложение</span><span>Настройки локально</span><span>Автозапуск ВЫКЛ по умолчанию</span></div>
+    <button class="big-btn" id="resetBtn" style="margin-top:16px">Сброс настроек</button>
+    <button class="big-btn danger" id="uninstallBtn">Страница приложения (удалить)</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+const B = window.TeyesBridge || null;
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const fmtT = ms => { const s=Math.max(0,Math.floor(ms/1000)); return Math.floor(s/60)+':'+pad(s%60); };
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const WD=['вс','пн','вт','ср','чт','пт','сб'], MO=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+
+const ICO = {
+  play:'<polygon points="6 3 20 12 6 21" fill="currentColor" stroke="none"/>',
+  pause:'<rect x="5" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="15" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/>',
+  vol:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>',
+  volx:'<path d="M11 5 6 9H2v6h4l5 4z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>',
+  arrowRight:'<line x1="4" y1="12" x2="20" y2="12"/><polyline points="13 5 20 12 13 19"/>',
+  arrowLeft:'<line x1="20" y1="12" x2="4" y2="12"/><polyline points="11 5 4 12 11 19"/>',
+  arrowStraight:'<line x1="12" y1="20" x2="12" y2="4"/><polyline points="5 11 12 4 19 11"/>',
+  flag:'<path d="M4 22V4"/><path d="M4 4h13l-2.5 4L17 12H4"/>'
+};
+function svgIco(n,s=24){return '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICO[n]||'')+'</svg>';}
+
+const TILES = {
+  nav:     {l:'Навигатор', c:'#2dd4ff', ic:'<polygon points="3 11 22 2 13 21 11 13 3 11" fill="none" stroke="currentColor" stroke-width="2"/>'},
+  music:   {l:'Музыка',    c:'#ff4fd8', ic:'<path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2"/>'},
+  radio:   {l:'Радио',     c:'#ffb020', ic:'<circle cx="12" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M19.1 4.9a10 10 0 0 1 0 14.2" fill="none" stroke="currentColor" stroke-width="2"/>'},
+  phone:   {l:'Телефон',   c:'#3ddc84', ic:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z" fill="none" stroke="currentColor" stroke-width="2"/>'},
+  bt:      {l:'Bluetooth', c:'#4f7cff', ic:'<path d="M6.5 6.5 17.5 17.5 12 23V1l5.5 5.5L6.5 17.5" fill="none" stroke="currentColor" stroke-width="2"/>'},
+  video:   {l:'Видео',     c:'#ff4d5e', ic:'<polygon points="23 7 16 12 23 17 23 7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="1" y="5" width="15" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>'},
+  weather: {l:'Погода',    c:'#8fa0bf', ic:'<path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 1.5A4 4 0 0 0 6.5 19z" fill="none" stroke="currentColor" stroke-width="2"/>'},
+  settings:{l:'Магнитола', c:'#5b6b8c', ic:'<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 0 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 0 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 0 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 0 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="2"/>'}
+};
+
+let CFG = {sound:true, accent:'amber', grid:false, autostart:false,
+  pkg:{nav:'ru.yandex.yandexnavi',music:'com.krosbits.musicolet',radio:''},
+  shortcuts:['nav','music','radio','phone','bt','video','weather','settings']};
+let MED = {playing:false, pos:0, dur:0, ts:0, title:'', artist:'', art:''};
+let volDrag=false, brDrag=false;
+
+function loadCfg(){
+  try{ CFG = B ? JSON.parse(B.getConfig()) : CFG; }catch(e){}
+  CFG.w = CFG.w || {};
+  renderCfg();
+}
+function pushCfg(){ if(B) B.setConfig(JSON.stringify(CFG)); }
+function renderCfg(){
+  document.body.dataset.accent = CFG.accent;
+  $('grid').classList.toggle('cols6', !!CFG.grid);
+  $('swGrid').setAttribute('aria-checked', CFG.grid?'true':'false');
+  $('swSound').setAttribute('aria-checked', CFG.sound?'true':'false');
+  $('swAuto').setAttribute('aria-checked', CFG.autostart?'true':'false');
+  $('pkgNav').value = CFG.pkg.nav || '';
+  $('pkgMusic').value = CFG.pkg.music || '';
+  document.querySelectorAll('.swatch').forEach(s=>s.setAttribute('aria-pressed', s.dataset.accent===CFG.accent?'true':'false'));
+}
+
+function renderGrid(){
+  const g = $('grid'); g.innerHTML = '';
+  CFG.shortcuts.forEach(k=>{
+    const t = TILES[k]; if(!t) return;
+    const el = document.createElement('button');
+    el.className = 'tile'; el.style.setProperty('--tc', t.c);
+    el.innerHTML = '<div class="ti" style="background:'+t.c+'"><svg viewBox="0 0 24 24" fill="none" stroke="#0a0f1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+t.ic+'</svg></div><span>'+t.l+'</span>';
+    el.addEventListener('click', ()=>{ if(B) B.launchApp(k); });
+    g.appendChild(el);
+  });
+}
+
+function setFill(r){ const mn=+r.min, mx=+r.max; r.style.setProperty('--fill', ((+r.value-mn)/(mx-mn)*100)+'%'); }
+
+window.TeyesFlow = {
+  status(s){
+    $('dNotif').classList.toggle('ok', !!s.notif);
+    $('dLoc').classList.toggle('ok', !!s.location);
+    $('dWrite').classList.toggle('ok', !!s.write);
+    $('ckLoc').classList.toggle('on', !!s.serviceRunning && !!s.location);
+    $('ckLocTxt').textContent = !s.serviceRunning ? 'DataService не запущен' :
+      s.location ? 'GPS подключен · уведомления '+(s.notif?'включены':'выключены') : 'GPS не разрешен';
+  },
+  push(d){
+    if(typeof d.speed==='number'){ $('chipSpd').textContent = d.speed; }
+    $('ckLoc').classList.toggle('on', !!d.gps);
+    if(d.nav){
+      const on = !!d.nav.active;
+      $('navCard').classList.toggle('idle', !on);
+      if(on){
+        const t = (d.nav.text||'').toLowerCase();
+        let icoKey = 'arrowStraight';
+        if(t.includes('направо')||t.includes('на прав')) icoKey='arrowRight';
+        else if(t.includes('налево')||t.includes('на лев')) icoKey='arrowLeft';
+        else if(t.includes('прибыл')||t.includes('место')) icoKey='flag';
+        $('navArrow').innerHTML = svgIco(icoKey, 46);
+        $('navDist').textContent = d.nav.title || '—';
+        $('navSt').textContent = d.nav.text || 'Маршрут';
+        const dist = parseInt(d.nav.title) || 0;
+        const pct = Math.min(100, dist ? Math.max(10, 100 - dist/20) : 100);
+        $('navProg').style.width = pct+'%';
+        $('navArrow').classList.toggle('pulse', dist<200);
+      }
+    }
+    if(d.media){
+      const m = d.media;
+      if(m.title!==MED.title||m.artist!==MED.artist||m.art!==MED.art){
+        MED.title=m.title; MED.artist=m.artist; MED.art=m.art||'';
+        $('muTitle').textContent = m.title||'Без названия';
+        $('muArtist').textContent = m.artist||'';
+        $('muCover').style.backgroundImage = MED.art ? ('url(data:image/png;base64,'+MED.art+')') : 'linear-gradient(135deg,#ff4fd8,#2dd4ff)';
+      }
+      MED.playing=!!m.playing; MED.pos=m.pos||0; MED.dur=m.dur||0; MED.ts=performance.now();
+      $('muPlayIco').innerHTML = svgIco(MED.playing?'pause':'play', 22);
+      $('muDur').textContent = fmtT(MED.dur);
+    }
+    if(typeof d.vol==='number' && !volDrag){ $('volR').value=d.vol; $('volV').textContent=d.vol+'%'; $('chipVol').textContent=d.vol+'%'; setFill($('volR')); }
+    if(typeof d.muted==='boolean'){ $('muteIco').innerHTML = svgIco(d.muted?'volx':'vol', 20); }
+    if(typeof d.bright==='number' && !brDrag){ $('brR').value=d.bright; $('brV').textContent=d.bright+'%'; $('chipBr').textContent=d.bright+'%'; setFill($('brR')); }
+  }
+};
+
+$('openSetup').addEventListener('click', ()=>{ $('setup').classList.add('on'); });
+$('closeSetup').addEventListener('click', ()=>{ $('setup').classList.remove('on'); });
+$('homeB').addEventListener('click', ()=>{ if(B) B.goHome(); });
+$('muPlay').addEventListener('click', ()=>{ if(B) B.media('playpause'); else { MED.playing=!MED.playing; $('muPlayIco').innerHTML=svgIco(MED.playing?'pause':'play',22);} });
+$('muNext').addEventListener('click', ()=>{ if(B) B.media('next'); });
+$('muPrev').addEventListener('click', ()=>{ if(B) B.media('prev'); });
+$('muteB').addEventListener('click', ()=>{ if(B) B.toggleMute(); });
+document.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click', ()=>{ if(B) B.launchApp(b.dataset.k); }));
+document.querySelectorAll('[data-req]').forEach(b=>b.addEventListener('click', ()=>{
+  if(!B) return;
+  const m={overlay:'requestOverlay',notif:'requestNotif',location:'requestLocation',write:'requestWrite',battery:'openBattery'}[b.dataset.req];
+  B[m]();
+}));
+$('volR').addEventListener('input', e=>{ volDrag=true; $('volV').textContent=e.target.value+'%'; $('chipVol').textContent=e.target.value+'%'; setFill(e.target); if(B) B.setVolume(+e.target.value); });
+$('volR').addEventListener('change', ()=>{ volDrag=false; });
+$('brR').addEventListener('input', e=>{ brDrag=true; $('brV').textContent=e.target.value+'%'; $('chipBr').textContent=e.target.value+'%'; setFill(e.target); if(B) B.setBrightness(+e.target.value); });
+$('brR').addEventListener('change', ()=>{ brDrag=false; });
+document.querySelectorAll('.swatch').forEach(s=>s.addEventListener('click', ()=>{ CFG.accent=s.dataset.accent; renderCfg(); pushCfg(); }));
+$('swGrid').addEventListener('click', ()=>{ CFG.grid=!CFG.grid; renderCfg(); pushCfg(); renderGrid(); });
+$('swSound').addEventListener('click', ()=>{ CFG.sound=!CFG.sound; renderCfg(); pushCfg(); });
+$('swAuto').addEventListener('click', ()=>{ CFG.autostart=!CFG.autostart; renderCfg(); pushCfg(); });
+$('pkgNav').addEventListener('change', e=>{ CFG.pkg.nav=e.target.value.trim(); pushCfg(); });
+$('pkgMusic').addEventListener('change', e=>{ CFG.pkg.music=e.target.value.trim(); pushCfg(); });
+$('resetBtn').addEventListener('click', ()=>{
+  CFG = {sound:true, accent:'amber', grid:false, autostart:false,
+    pkg:{nav:'ru.yandex.yandexnavi',music:'com.krosbits.musicolet',radio:''},
+    shortcuts:['nav','music','radio','phone','bt','video','weather','settings']};
+  pushCfg(); renderCfg(); renderGrid();
+});
+$('uninstallBtn').addEventListener('click', ()=>{ if(B) B.openAppInfo(); });
+
+let lastSec=-1;
+function loop(now){
+  const d=new Date();
+  if(d.getSeconds()!==lastSec){
+    lastSec=d.getSeconds();
+    $('ckTime').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
+    $('ckDate').textContent=WD[d.getDay()]+', '+d.getDate()+' '+MO[d.getMonth()];
+  }
+  if(MED.dur>0){
+    const pos = MED.pos + (MED.playing ? (now-MED.ts) : 0);
+    $('muProg').style.width = clamp(pos/MED.dur*100,0,100)+'%';
+    $('muCur').textContent = fmtT(pos);
+  }
+  requestAnimationFrame(loop);
+}
+
+// Init
+$('muPlayIco').innerHTML = svgIco('play', 22);
+$('muteIco').innerHTML = svgIco('vol', 20);
+$('navArrow').innerHTML = svgIco('arrowStraight', 46);
+setFill($('volR')); setFill($('brR'));
+loadCfg();
+renderGrid();
+requestAnimationFrame(loop);
+
+if(B){
+  B.startDataService();
+  TeyesFlow.status(JSON.parse(B.permStatus()));
+  setInterval(()=>TeyesFlow.status(JSON.parse(B.permStatus())), 2500);
+}
+</script>
+</body>
+</html>
