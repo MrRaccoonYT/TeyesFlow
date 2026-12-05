@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>TEYES FLOW</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap');
 :root{
   --bg0:#05070d;--bg1:#0a0f1c;--bg2:#101828;--bg3:#16223a;
   --line:#1d2a44;--line2:#2a3b5e;
@@ -18,7 +19,6 @@
 body[data-accent="cyan"]{--acc:#2dd4ff;--acc2:#ffb020}
 body[data-accent="magenta"]{--acc:#ff4fd8;--acc2:#2dd4ff}
 body[data-accent="lime"]{--acc:#b6ff3d;--acc2:#2dd4ff}
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{height:100%;overflow:hidden;background:var(--bg0);color:var(--ink);font-family:var(--font)}
 ::-webkit-scrollbar{width:8px}
@@ -33,7 +33,6 @@ body{
   display:flex;flex-direction:column;min-height:100vh;
 }
 
-/* top row */
 .top{padding:18px 22px 0;display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center}
 .clock{display:flex;flex-direction:column;line-height:1}
 .ck-big{font-family:var(--disp);font-size:72px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(135deg,var(--ink),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -51,7 +50,6 @@ body{
 .setup-btn:hover{color:var(--acc);border-color:var(--acc)}
 .setup-btn svg{width:15px;height:15px}
 
-/* middle */
 .mid{flex:1;padding:20px 22px;display:grid;grid-template-columns:1fr 1fr;gap:20px;min-height:0}
 
 .nav-card{background:linear-gradient(160deg,rgba(45,212,255,.10),rgba(45,212,255,.02));border:1px solid rgb(45 212 255 / .22);border-radius:20px;padding:20px;display:flex;flex-direction:column;min-height:0;overflow:hidden;position:relative}
@@ -93,7 +91,6 @@ body{
 .mu-btn.play{width:56px;height:56px;background:var(--magenta);border-color:var(--magenta);color:#0a0f1c}
 .mu-btn.play svg{width:22px;height:22px}
 
-/* grid */
 .grid{padding:0 22px 22px;display:grid;grid-template-columns:repeat(8,1fr);gap:14px}
 .grid.cols6{grid-template-columns:repeat(6,1fr)}
 .tile{background:rgb(255 255 255 / .045);border:1px solid rgb(255 255 255 / .09);border-radius:16px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;transition:.15s;min-height:110px}
@@ -103,7 +100,6 @@ body{
 .tile .ti svg{width:24px;height:24px;stroke:#0a0f1c}
 .tile span{font-size:13px;font-weight:800;color:var(--ink);white-space:nowrap}
 
-/* bottom dock */
 .dock{background:linear-gradient(180deg,transparent,rgba(5,7,13,.85));border-top:1px solid var(--line);padding:12px 22px;display:flex;gap:12px;align-items:center}
 .dock .group{display:flex;align-items:center;gap:10px;flex:1;min-width:140px}
 .dock svg{width:20px;height:20px;stroke:var(--mut);flex:none}
@@ -122,7 +118,6 @@ body{
 .gps-dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
 .gps-dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
 
-/* settings overlay */
 .overlay{position:fixed;inset:0;background:rgba(4,6,11,.88);backdrop-filter:blur(14px);z-index:100;display:none;overflow-y:auto;padding:40px 30px}
 .overlay.on{display:block}
 .scard{max-width:700px;margin:0 auto;background:linear-gradient(180deg,var(--bg1),rgb(10 15 28/.6));border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
@@ -145,7 +140,7 @@ body{
 .pbtn:active{transform:scale(.95)}
 .swatches{display:flex;gap:10px}
 .swatch{width:38px;height:38px;border-radius:12px;border:2px solid transparent;cursor:pointer}
-.swatch[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 14px rgb(255 255 255 / .25)}
+.swatch[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 14px rgb(255 255 255/.25)}
 .swatch[data-accent="amber"]{background:linear-gradient(135deg,#ffb020,#2dd4ff)}
 .swatch[data-accent="cyan"]{background:linear-gradient(135deg,#2dd4ff,#ffb020)}
 .swatch[data-accent="magenta"]{background:linear-gradient(135deg,#ff4fd8,#2dd4ff)}
@@ -314,7 +309,8 @@ let volDrag=false, brDrag=false;
 
 function loadCfg(){
   try{ CFG = B ? JSON.parse(B.getConfig()) : CFG; }catch(e){}
-  CFG.w = CFG.w || {};
+  CFG.pkg = CFG.pkg || {nav:'ru.yandex.yandexnavi',music:'com.krosbits.musicolet',radio:''};
+  CFG.shortcuts = CFG.shortcuts || ['nav','music','radio','phone','bt','video','weather','settings'];
   renderCfg();
 }
 function pushCfg(){ if(B) B.setConfig(JSON.stringify(CFG)); }
@@ -438,7 +434,6 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 
-// Init
 $('muPlayIco').innerHTML = svgIco('play', 22);
 $('muteIco').innerHTML = svgIco('vol', 20);
 $('navArrow').innerHTML = svgIco('arrowStraight', 46);
