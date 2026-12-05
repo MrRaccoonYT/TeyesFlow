@@ -30,10 +30,8 @@ class DataService : Service() {
     private val handler = Handler(Looper.getMainLooper())
 
     private val locListener = LocationListener { loc: Location ->
-        speed = loc.speed * 3.6f
-        lastLoc = System.currentTimeMillis()
+        speed = loc.speed * 3.6f; lastLoc = System.currentTimeMillis()
     }
-
     private val tick = object : Runnable {
         override fun run() { push(); handler.postDelayed(this, 700) }
     }
@@ -64,18 +62,19 @@ class DataService : Service() {
         nav.put("title", FlowNotificationListener.navTitle)
         nav.put("text", FlowNotificationListener.navText)
         o.put("nav", nav)
+        val call = JSONObject()
+        call.put("active", FlowNotificationListener.callActive)
+        call.put("name", FlowNotificationListener.callName)
+        call.put("text", FlowNotificationListener.callText)
+        o.put("call", call)
         val mi = mediaInfo()
         if (mi != null) o.put("media", mi)
         val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
         o.put("vol", am.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / max)
         o.put("muted", am.isStreamMute(AudioManager.STREAM_MUSIC))
-        o.put("bright", try {
-            Settings.System.getInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS) * 100 / 255
-        } catch (e: Exception) { 80 })
-        a.runOnUiThread {
-            a.webView()?.evaluateJavascript("window.TeyesFlow && TeyesFlow.push(" + o + ")", null)
-        }
+        o.put("bright", try { Settings.System.getInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS) * 100 / 255 } catch (e: Exception) { 80 })
+        a.runOnUiThread { a.webView()?.evaluateJavascript("window.TeyesFlow && TeyesFlow.push(" + o + ")", null) }
     }
 
     private fun sessions(): List<MediaController> {
@@ -85,12 +84,10 @@ class DataService : Service() {
             msm.getActiveSessions(ComponentName(this, FlowNotificationListener::class.java))
         } catch (e: Exception) { emptyList() }
     }
-
     private fun pick(): MediaController? {
         val l = sessions()
         return l.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: l.firstOrNull()
     }
-
     private fun mediaInfo(): JSONObject? {
         val c = pick() ?: return null
         return try {
@@ -101,8 +98,7 @@ class DataService : Service() {
             o.put("playing", st?.state == PlaybackState.STATE_PLAYING)
             o.put("pos", st?.position ?: 0L)
             o.put("dur", md?.getLong(android.media.MediaMetadata.METADATA_KEY_DURATION) ?: 0L)
-            val art = md?.getBitmap(android.media.MediaMetadata.METADATA_KEY_ALBUM_ART)
-                ?: md?.getBitmap(android.media.MediaMetadata.METADATA_KEY_ART)
+            val art = md?.getBitmap(android.media.MediaMetadata.METADATA_KEY_ALBUM_ART) ?: md?.getBitmap(android.media.MediaMetadata.METADATA_KEY_ART)
             if (art != null) {
                 val small = Bitmap.createScaledBitmap(art, 120, 120, true)
                 val bs = ByteArrayOutputStream()
@@ -119,39 +115,28 @@ class DataService : Service() {
             when (cmd) {
                 "next" -> c.transportControls.skipToNext()
                 "prev" -> c.transportControls.skipToPrevious()
-                "playpause" -> if (c.playbackState?.state == PlaybackState.STATE_PLAYING)
-                    c.transportControls.pause() else c.transportControls.play()
+                "playpause" -> if (c.playbackState?.state == PlaybackState.STATE_PLAYING) c.transportControls.pause() else c.transportControls.play()
             }
         } catch (e: Exception) { }
     }
-
     fun setVolume(pct: Int) {
         val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
         am.setStreamVolume(AudioManager.STREAM_MUSIC, (pct * max / 100).coerceIn(0, max), 0)
     }
-
     fun toggleMute() {
-        val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, 0)
+        (getSystemService(Context.AUDIO_SERVICE) as AudioManager).adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, 0)
     }
-
     fun setBrightness(pct: Int): Boolean {
         if (!Settings.System.canWrite(this)) return false
-        return try {
-            Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, (pct * 255 / 100).coerceIn(25, 255))
-            true
-        } catch (e: Exception) { false }
+        return try { Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, (pct * 255 / 100).coerceIn(25, 255)); true } catch (e: Exception) { false }
     }
-
     private fun startGps() {
         try {
             if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
-            val lm = getSystemService(Context.LOCATION_SERVICE) as LocationManager
-            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 500L, 0f, locListener, Looper.getMainLooper())
+            (getSystemService(Context.LOCATION_SERVICE) as LocationManager).requestLocationUpdates(LocationManager.GPS_PROVIDER, 500L, 0f, locListener, Looper.getMainLooper())
         } catch (e: Exception) { }
     }
-
     override fun onDestroy() {
         Hub.service = null
         handler.removeCallbacksAndMessages(null)
