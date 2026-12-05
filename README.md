@@ -5,12 +5,6 @@
 громкость/яркость. НЕ заменяет штатный лаунчер — запускается как
 обычное приложение. Если не понравится — удалил, ничего не осталось.
 
-## Сборка
-1. github.com → New repository → TeyesFlow → Create repository.
-2. "uploading an existing file" → перетащи СОДЕРЖИМОЕ папки TeyesFlow
-   (включая .github) → Commit changes.
-3. Actions → Build APK → Artifacts → TeyesFlow-APK → скачай app-debug.apk.
-
 ## Установка на магнитолу
 1. Установи APK, открой TEYES FLOW.
 2. Пройди разрешения (кнопки "Открыть"):
