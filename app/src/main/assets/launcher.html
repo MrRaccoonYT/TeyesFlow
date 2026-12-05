@@ -27,6 +27,7 @@ svg{display:block}
 ::-webkit-scrollbar{width:9px}
 ::-webkit-scrollbar-track{background:var(--bg1)}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--acc),var(--acc2));border-radius:6px;border:2px solid var(--bg1)}
+::-webkit-scrollbar-thumb:hover{background:var(--acc)}
 
 #splash{position:fixed;inset:0;z-index:200;background:var(--bg0);display:grid;place-items:center;animation:splashOut .4s ease .5s forwards}
 #splash .ring{width:80px;height:80px;border-radius:22px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
@@ -164,15 +165,26 @@ svg{display:block}
 .safe span{font-size:10px;font-weight:800;color:var(--green);border:1px solid rgb(61 220 132/.35);background:rgb(61 220 132/.07);padding:5px 9px;border-radius:99px}
 .close-x{position:sticky;top:8px;float:right;background:var(--bg2);border:1px solid var(--line2);color:var(--mut);width:38px;height:38px;border-radius:50%;cursor:pointer;display:grid;place-items:center;z-index:2}
 .close-x svg{width:17px;height:17px;stroke:currentColor}
+
 #orderList{display:flex;flex-direction:column;gap:7px}
-.orow{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line2);border-radius:11px;padding:9px 12px;font-size:12px;font-weight:800;color:var(--ink)}
-.orow.dragging{opacity:.55;border-color:var(--acc)}
-.orow .h{cursor:grab;touch-action:none;color:var(--dim);display:grid;place-items:center;width:22px;height:22px;flex:none}
-.orow .h:active{cursor:grabbing;color:var(--acc)}
+.orow{display:flex;align-items:center;gap:9px;background:var(--bg2);border:1px solid var(--line2);border-radius:11px;padding:8px 10px;font-size:12px;font-weight:800;color:var(--ink)}
+.orow.placeholder{opacity:.3;border-style:dashed;border-color:var(--acc);background:rgb(255 176 32/.06)}
+.orow .h{cursor:grab;touch-action:none;color:var(--dim);display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:8px;background:rgb(255 255 255/.04)}
+.orow .h:active{cursor:grabbing;color:var(--acc);background:rgb(255 176 32/.14)}
 .orow .h svg{width:15px;height:15px;stroke:currentColor}
 .orow i{width:11px;height:11px;border-radius:3px;background:var(--cc);flex:none}
-.orow span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.orow button{border:none;background:transparent;color:var(--red);cursor:pointer;font-size:14px;font-weight:800}
+.orow .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orow .mv,.orow .rm{width:28px;height:28px;flex:none;border-radius:8px;border:1px solid var(--line2);background:rgb(255 255 255/.04);color:var(--mut);cursor:pointer;display:grid;place-items:center;font-size:11px;font-weight:800}
+.orow .mv:active{color:var(--acc);border-color:var(--acc)}
+.orow .mv[disabled]{opacity:.28;cursor:default}
+.orow .rm{color:var(--red);border-color:rgb(255 77 94/.3);font-size:14px}
+.orow .rm:active{background:rgb(255 77 94/.14)}
+.drag-ghost{position:fixed;left:0;top:0;z-index:300;pointer-events:none;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:11px;background:linear-gradient(180deg,#16223a,#0d1526);border:1px solid var(--acc);box-shadow:0 18px 40px rgb(0 0 0/.6),0 0 22px rgb(255 176 32/.28);font-size:12px;font-weight:800;color:var(--ink);animation:ghostIn .12s ease}
+@keyframes ghostIn{from{opacity:.4}to{opacity:1}}
+.drag-ghost .h,.drag-ghost button{display:none}
+.drag-ghost i{width:11px;height:11px;border-radius:3px;background:var(--cc);flex:none}
+.drag-ghost .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips .c{display:flex;align-items:center;gap:7px;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:7px 10px;font-size:11px;font-weight:800;color:var(--ink)}
 .chips .c button{border:none;background:transparent;color:var(--red);cursor:pointer;font-size:13px;font-weight:800}
@@ -283,16 +295,16 @@ svg{display:block}
     <div class="srow"><button class="big-btn" id="addAuto" style="margin:10px 0 0">+ Добавить в автозапуск</button></div>
     <div class="hint">Выбранные приложения (радио, антирадар…) запустятся сами сразу после открытия TEYES FLOW, с паузой ~1.5 с между ними. Антирадар продолжит работать в фоне.</div>
   </div>
-  <div class="scard"><h2>Плитки главного экрана · порядок</h2>
+  <div class="scard"><h2>Порядок плиток главного экрана</h2>
     <div id="orderList"></div>
     <div class="srow"><button class="big-btn" id="addApp" style="margin:10px 0 0">+ Добавить приложение</button></div>
-    <div class="hint">Тяни за ручку слева, чтобы поменять порядок. Порядок сохраняется автоматически.</div>
+    <div class="hint">Меняй порядок здесь: тяни строку за ручку ⠿ или жми ▲ / ▼. На главном экране плитки просто запускают приложения. Порядок сохраняется сразу.</div>
   </div>
   <div class="scard"><h2>Фон и приветствие</h2>
     <div class="srow"><button class="big-btn ghost" id="bgPick" style="margin:0">Выбрать свой фон</button><button class="big-btn ghost" id="bgClear" style="margin:0">Сбросить фон</button></div>
     <div class="srow"><label>Голосовое приветствие при входе</label><button class="sw" id="swGreet" role="switch" aria-checked="true"><span class="knob"></span></button></div>
     <div class="srow"><button class="big-btn ghost" id="greetPick" style="margin:0">Выбрать аудио-приветствие</button></div>
-    <div class="hint">Фон и голос сохраняются внутри приложения. Приветствие проиграется при следующем открытии.</div>
+    <div class="hint">Приветствие проигрывается, когда интерфейс полностью загрузился. Фон и голос хранятся внутри приложения.</div>
     <input type="file" id="bgFile" accept="image/*" class="hide">
     <input type="file" id="greetFile" accept="audio/*" class="hide">
   </div>
@@ -341,6 +353,8 @@ const ICO={
   vol:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>',
   volx:'<path d="M11 5 6 9H2v6h4l5 4z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>',
   grip:'<circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/>',
+  up:'<polyline points="6 15 12 9 18 15"/>',
+  down:'<polyline points="6 9 12 15 18 9"/>',
   right:'<line x1="4" y1="12" x2="20" y2="12"/><polyline points="13 5 20 12 13 19"/>',
   left:'<line x1="20" y1="12" x2="4" y2="12"/><polyline points="11 5 4 12 11 19"/>',
   straight:'<line x1="12" y1="20" x2="12" y2="4"/><polyline points="5 11 12 4 19 11"/>',
@@ -369,6 +383,7 @@ let AC=null;
 document.addEventListener('pointerdown',()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();});
 function tone(f,d,g){if(!CFG.sound||!AC)return;try{const t=AC.currentTime,o=AC.createOscillator(),gn=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn);gn.connect(AC.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
 const click=()=>tone(760,.06,.03);
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.orow'))e.preventDefault();});
 
 function loadCfg(){
   try{ if(B) CFG=Object.assign(CFG,JSON.parse(B.getConfig())); }catch(e){}
@@ -397,45 +412,49 @@ function renderCfg(){
 function entry(e){ return typeof e==='string' ? {key:e,label:(TILES[e]||{}).l||e,color:(TILES[e]||{}).c||'#8fa0bf',ic:(TILES[e]||{}).ic} : e; }
 function eid(raw){ return typeof raw==='string'?raw:('c:'+raw.pkg); }
 function renderGrid(){
+  ORDER_MAP={};
   const g=$('grid'); g.innerHTML='';
   CFG.shortcuts.forEach(raw=>{
     const e=entry(raw); if(!e) return;
+    const id=eid(raw); ORDER_MAP[id]=raw;
     const el=document.createElement('button');
-    el.className='tile'; el.style.setProperty('--tc',e.color);
+    el.className='tile'; el.dataset.id=id; el.style.setProperty('--tc',e.color);
     el.innerHTML='<div class="ti" style="background:'+e.color+'">'+(e.ic?'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+e.ic+'</svg>':(e.label||'?')[0])+'</div><span>'+e.label+'</span>';
     el.addEventListener('click',()=>{ click(); if(B){ if(e.pkg) B.launchPackage(e.pkg); else B.launchApp(e.key); } });
     g.appendChild(el);
   });
   renderOrder(); renderAutoChips();
 }
+function moveRow(id,dir){
+  const i=CFG.shortcuts.findIndex(x=>eid(x)===id);
+  const j=i+dir;
+  if(i<0||j<0||j>=CFG.shortcuts.length) return;
+  const t=CFG.shortcuts[i]; CFG.shortcuts[i]=CFG.shortcuts[j]; CFG.shortcuts[j]=t;
+  pushCfg(); renderGrid(); click();
+}
 function renderOrder(){
-  const l=$('orderList'); l.innerHTML=''; ORDER_MAP={};
-  CFG.shortcuts.forEach(raw=>{
+  const l=$('orderList'); l.innerHTML='';
+  const last=CFG.shortcuts.length-1;
+  CFG.shortcuts.forEach((raw,idx)=>{
     const e=entry(raw); const id=eid(raw); ORDER_MAP[id]=raw;
     const row=document.createElement('div'); row.className='orow'; row.dataset.id=id; row.style.setProperty('--cc',e.color);
-    row.innerHTML='<span class="h">'+svg('grip',15)+'</span><i></i><span>'+e.label+'</span><button aria-label="убрать">×</button>';
-    row.querySelector('button').addEventListener('click',()=>{ CFG.shortcuts=CFG.shortcuts.filter(x=>eid(x)!==id); pushCfg(); renderGrid(); click(); });
-    const h=row.querySelector('.h');
-    h.addEventListener('pointerdown',ev=>{
-      ev.preventDefault(); h.setPointerCapture(ev.pointerId); row.classList.add('dragging');
-      const move=mv=>{
-        const rows=[...l.children].filter(r=>r!==row);
-        for(const r of rows){
-          const rc=r.getBoundingClientRect();
-          if(mv.clientY<rc.top+rc.height/2){ l.insertBefore(row,r); return; }
-        }
-        l.appendChild(row);
-      };
-      const up=()=>{
-        h.removeEventListener('pointermove',move); h.removeEventListener('pointerup',up); h.removeEventListener('pointercancel',up);
-        row.classList.remove('dragging');
-        CFG.shortcuts=[...l.children].map(r=>ORDER_MAP[r.dataset.id]).filter(Boolean);
-        pushCfg(); renderGrid(); click();
-      };
-      h.addEventListener('pointermove',move); h.addEventListener('pointerup',up); h.addEventListener('pointercancel',up);
-    });
+    row.innerHTML='<span class="h">'+svg('grip',15)+'</span><i></i><span class="nm">'+e.label+'</span>'+
+      '<button class="mv up" aria-label="выше">'+svg('up',13)+'</button>'+
+      '<button class="mv dn" aria-label="ниже">'+svg('down',13)+'</button>'+
+      '<button class="rm" aria-label="убрать">×</button>';
+    const up=row.querySelector('.up'), dn=row.querySelector('.dn');
+    if(idx===0) up.setAttribute('disabled','');
+    if(idx===last) dn.setAttribute('disabled','');
+    up.addEventListener('click',()=>moveRow(id,-1));
+    dn.addEventListener('click',()=>moveRow(id,1));
+    row.querySelector('.rm').addEventListener('click',()=>{ CFG.shortcuts=CFG.shortcuts.filter(x=>eid(x)!==id); pushCfg(); renderGrid(); click(); });
     l.appendChild(row);
   });
+}
+function applyOrder(ids){
+  const next=ids.map(i=>ORDER_MAP[i]).filter(Boolean);
+  if(next.length && next.length===CFG.shortcuts.length){ CFG.shortcuts=next; pushCfg(); }
+  renderGrid();
 }
 function renderAutoChips(){
   const c=$('autoChips'); c.innerHTML='';
@@ -452,6 +471,61 @@ function applyBg(url){
   if(!url){ document.body.classList.remove('hasbg'); document.body.style.backgroundImage=''; return; }
   document.body.classList.add('hasbg');
   document.body.style.backgroundImage='linear-gradient(rgb(5 7 13/.55),rgb(5 7 13/.78)), url("'+url+'")';
+}
+
+function sortableRows(container,box,onDrop){
+  let el=null,ghost=null,active=false,px=0,py=0,gw=0,gh=0,raf=0;
+  function paint(){ raf=0; if(ghost) ghost.style.transform='translate('+(px-gw/2)+'px,'+(py-gh/2)+'px)'; }
+  function move(e){
+    if(!active) return;
+    px=e.clientX; py=e.clientY;
+    if(e.cancelable) e.preventDefault();
+    if(!raf) raf=requestAnimationFrame(paint);
+    const sibs=[].slice.call(container.children).filter(n=>n!==el);
+    let placed=false;
+    for(let i=0;i<sibs.length;i++){
+      const r=sibs[i].getBoundingClientRect();
+      if(py<r.top+r.height/2){ container.insertBefore(el,sibs[i]); placed=true; break; }
+    }
+    if(!placed) container.appendChild(el);
+    if(box){ const b=box.getBoundingClientRect(); if(py<b.top+70) box.scrollTop-=10; else if(py>b.bottom-70) box.scrollTop+=10; }
+  }
+  function stop(dropped){
+    document.removeEventListener('pointermove',move);
+    document.removeEventListener('pointerup',up);
+    document.removeEventListener('pointercancel',cancel);
+    if(raf){cancelAnimationFrame(raf);raf=0;}
+    if(ghost){ghost.remove();ghost=null;}
+    if(el) el.classList.remove('placeholder');
+    const was=active; active=false; el=null;
+    if(was){
+      if(dropped){ tone(520,.08,.03); onDrop([].slice.call(container.children).map(n=>n.dataset.id)); }
+      else renderGrid();
+    }
+  }
+  function up(){ stop(true); }
+  function cancel(){ stop(false); }
+  container.addEventListener('pointerdown',e=>{
+    if(e.button!==undefined && e.button!==0) return;
+    const h=e.target.closest?e.target.closest('.h'):null;
+    if(!h) return;
+    const row=h.closest('.orow'); if(!row) return;
+    if(e.cancelable) e.preventDefault();
+    el=row; px=e.clientX; py=e.clientY; active=true;
+    const r=row.getBoundingClientRect(); gw=r.width; gh=r.height;
+    ghost=document.createElement('div');
+    ghost.className='drag-ghost';
+    ghost.style.width=gw+'px'; ghost.style.height=gh+'px';
+    ghost.style.setProperty('--cc',getComputedStyle(row).getPropertyValue('--cc'));
+    ghost.innerHTML=row.innerHTML;
+    document.body.appendChild(ghost);
+    row.classList.add('placeholder');
+    paint(); click();
+    if(navigator.vibrate){try{navigator.vibrate(12)}catch(err){}}
+    document.addEventListener('pointermove',move,{passive:false});
+    document.addEventListener('pointerup',up);
+    document.addEventListener('pointercancel',cancel);
+  });
 }
 
 window.TeyesFlow={
@@ -599,6 +673,7 @@ $('muteIco').innerHTML=svg('vol',22);
 $('navArrow').innerHTML=svg('straight',40);
 setFill($('volR'));setFill($('brR'));
 loadCfg();renderGrid();requestAnimationFrame(loop);
+sortableRows($('orderList'),$('setup'),applyOrder);
 setTimeout(()=>{const s=$('splash');if(s)s.remove();},950);
 if(B){
   B.startDataService();
