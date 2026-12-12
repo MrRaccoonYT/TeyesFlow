@@ -3,18 +3,18 @@ package ru.teyesflow
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.provider.Settings
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
-        if (i.action != Intent.ACTION_BOOT_COMPLETED) return
+        val a = i.action ?: return
+        if (a != Intent.ACTION_BOOT_COMPLETED && a != Intent.ACTION_MY_PACKAGE_REPLACED &&
+            a != "android.intent.action.QUICKBOOT_POWERON" && a != "com.htc.intent.action.QUICKBOOT_POWERON") return
         val cfg = Config.obj(c)
-        val boot = cfg.optBoolean("launchOnBoot", false)
-        val auto = cfg.optBoolean("autostart", false)
-        if (!boot && !auto) return
-        if (auto || boot) c.startForegroundService(Intent(c, DataService::class.java))
-        if (boot && Settings.canDrawOverlays(c)) {
-            c.startActivity(Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        if (!cfg.optBoolean("autostart", true) && !cfg.optBoolean("launchOnBoot", false)) return
+        try {
+            c.startForegroundService(Intent(c, DataService::class.java).setAction(DataService.ACT_BOOT))
+        } catch (e: Exception) {
+            try { c.startService(Intent(c, DataService::class.java).setAction(DataService.ACT_BOOT)) } catch (_: Exception) {}
         }
     }
 }
