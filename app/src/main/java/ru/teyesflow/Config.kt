@@ -4,7 +4,7 @@ import android.content.Context
 import org.json.JSONObject
 
 object Config {
-    const val DEFAULT = """{"autostart":false,"sound":true,"accent":"amber","grid":2,"pkg":{"nav":"ru.yandex.yandexnavi","music":"com.krosbits.musicolet","radio":""},"shortcuts":["nav","music","radio","phone","bt","video","weather","settings"]}"""
+    const val DEFAULT = """{"autostart":true,"launchOnBoot":false,"returnHome":true,"autoReturn":true,"greet":true,"sound":true,"accent":"amber","source":"music","pkg":{"nav":"ru.yandex.yandexnavi","music":"","radio":"","bt":"","radar":"","video":"","weather":"","settings":""},"shortcuts":["nav","music","radio","phone","bt","radar","video","weather","settings"],"autoApps":[]}"""
 
     fun get(c: Context): String =
         c.getSharedPreferences("teyesflow", 0).getString("cfg", DEFAULT) ?: DEFAULT
