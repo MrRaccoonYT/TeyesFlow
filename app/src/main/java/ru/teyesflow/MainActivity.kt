@@ -169,10 +169,10 @@ class MainActivity : Activity() {
         val o = JSONObject()
         o.put("overlay", Settings.canDrawOverlays(this))
         val flat = packageName + "/" + FlowNotificationListener::class.java.name
-        val en = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_NOTIFICATION_LISTENERS) ?: ""
+        val en = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: ""
         o.put("notif", en.contains(flat))
         val accFlat = packageName + "/" + FlowAccessibilityService::class.java.name
-        val acc = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
+        val acc = Settings.Secure.getString(contentResolver, "enabled_accessibility_services") ?: ""
         o.put("accessibility", acc.contains(accFlat) || FlowAccessibilityService.connected)
         val storage = if (Build.VERSION.SDK_INT >= 33)
             checkSelfPermission(android.Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED
