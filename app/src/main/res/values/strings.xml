@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_desc">Возврат на экран TEYES FLOW после закрытия запущенного приложения. Данные экрана не читаются.</string>
+</resources>
