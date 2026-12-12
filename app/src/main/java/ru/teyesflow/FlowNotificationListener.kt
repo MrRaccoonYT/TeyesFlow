@@ -13,35 +13,54 @@ class FlowNotificationListener : NotificationListenerService() {
         @Volatile var callActive = false
         @Volatile var callName = ""
         @Volatile var callText = ""
-        val NAV_PKGS = setOf("ru.yandex.yandexnavi", "ru.yandex.yandexmaps", "ru.dublgis.dgismobile")
+        @Volatile var mediaPkg = ""
+        @Volatile var mediaTitle = ""
+        @Volatile var mediaArtist = ""
+        @Volatile var mediaPlaying = false
+
+        val NAV_PKGS = setOf("ru.yandex.yandexnavi", "ru.yandex.yandexmaps", "ru.dublgis.dgismobile", "com.google.android.apps.maps")
         val CALL_PKGS = setOf(
             "com.android.server.telecom", "com.android.dialer", "com.android.incallui",
             "com.samsung.android.incallui", "com.samsung.android.dialer",
-            "com.teyes.bt", "com.teyes.bluetooth", "com.android.bluetooth"
+            "com.teyes.bt", "com.teyes.bluetooth", "com.android.bluetooth", "com.teyes.phone"
         )
     }
 
     override fun onListenerConnected() { connected = true }
-    override fun onListenerDisconnected() { connected = false; navActive = false; callActive = false }
+    override fun onListenerDisconnected() {
+        connected = false; navActive = false; callActive = false; mediaPkg = ""; mediaPlaying = false
+    }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        val ex = sbn.notification.extras
-        val t = ex.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: ""
-        val x = ex.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
-        if (sbn.packageName in NAV_PKGS) {
-            val ongoing = (sbn.notification.flags and Notification.FLAG_ONGOING_EVENT) != 0
+        val n = sbn.notification
+        val ex = n.extras
+        val t = ex?.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: ""
+        val x = ex?.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
+        val pkg = sbn.packageName
+        val ongoing = (n.flags and Notification.FLAG_ONGOING_EVENT) != 0
+
+        if (pkg in NAV_PKGS) {
             navActive = ongoing && (t.isNotBlank() || x.isNotBlank())
             navTitle = t; navText = x
         }
-        if (sbn.packageName in CALL_PKGS || sbn.notification.category == Notification.CATEGORY_CALL) {
+        if (pkg in CALL_PKGS || n.category == Notification.CATEGORY_CALL) {
             callActive = true; callName = t; callText = x
+        }
+        val isMedia = n.category == Notification.CATEGORY_TRANSPORT ||
+            ex?.containsKey(Notification.EXTRA_MEDIA_SESSION) == true ||
+            pkg.contains("music") || pkg.contains("radio") || pkg.contains("bluetooth") ||
+            pkg.contains("bt") || pkg.contains("player") || pkg.contains("media")
+        if (isMedia && pkg !in NAV_PKGS && t.isNotBlank()) {
+            mediaPkg = pkg; mediaTitle = t; mediaArtist = x; mediaPlaying = ongoing
         }
         Hub.main.post { Hub.service?.push() }
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
-        if (sbn.packageName in NAV_PKGS) navActive = false
-        if (sbn.packageName in CALL_PKGS || sbn.notification.category == Notification.CATEGORY_CALL) callActive = false
+        val pkg = sbn.packageName
+        if (pkg in NAV_PKGS) navActive = false
+        if (pkg in CALL_PKGS || sbn.notification.category == Notification.CATEGORY_CALL) callActive = false
+        if (pkg == mediaPkg) { mediaPkg = ""; mediaTitle = ""; mediaArtist = ""; mediaPlaying = false }
         Hub.main.post { Hub.service?.push() }
     }
 }
