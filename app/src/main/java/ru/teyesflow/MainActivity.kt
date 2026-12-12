@@ -1,20 +1,17 @@
 package ru.teyesflow
 
 import android.app.Activity
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.media.MediaPlayer
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.util.Base64
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
-import android.webkit.ValueCallback
-import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import org.json.JSONObject
@@ -23,7 +20,6 @@ import java.io.File
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private var loaded = false
-    private var fileCb: ValueCallback<Array<Uri>>? = null
     private var greetPlayed = false
     private var greetPlayer: MediaPlayer? = null
 
@@ -32,10 +28,8 @@ class MainActivity : Activity() {
         Thread.setDefaultUncaughtExceptionHandler { _, e ->
             val trace = android.util.Log.getStackTraceString(e)
             try { File(getExternalFilesDir(null), "crash.txt").writeText(trace) } catch (_: Exception) {}
-            val i = Intent(this, CrashActivity::class.java)
-                .putExtra("trace", trace)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-            startActivity(i)
+            startActivity(Intent(this, CrashActivity::class.java).putExtra("trace", trace)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
             android.os.Process.killProcess(android.os.Process.myPid())
         }
         web = WebView(this)
@@ -43,6 +37,14 @@ class MainActivity : Activity() {
         web.settings.domStorageEnabled = true
         web.settings.allowFileAccess = true
         web.settings.mediaPlaybackRequiresUserGesture = false
+        web.settings.setSupportZoom(false)
+        web.settings.builtInZoomControls = false
+        web.settings.displayZoomControls = false
+        web.settings.textZoom = 100
+        web.settings.cacheMode = android.webkit.WebSettings.LOAD_DEFAULT
+        web.isVerticalScrollBarEnabled = false
+        web.isHorizontalScrollBarEnabled = false
+        web.overScrollMode = View.OVER_SCROLL_NEVER
         web.setBackgroundColor(Color.parseColor("#05070D"))
         web.addJavascriptInterface(Bridge(this), "TeyesBridge")
         web.webViewClient = object : WebViewClient() {
@@ -50,27 +52,19 @@ class MainActivity : Activity() {
                 loaded = true
                 pushStatus()
                 Hub.main.postDelayed({ Hub.service?.push() }, 200)
-                if (!greetPlayed) {
-                    greetPlayed = true
-                    Hub.main.postDelayed({ playGreet() }, 450)
-                }
-            }
-        }
-        web.webChromeClient = object : WebChromeClient() {
-            override fun onShowFileChooser(w: WebView, cb: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
-                fileCb?.onReceiveValue(null)
-                fileCb = cb
-                val audio = params.acceptTypes.any { it.contains("audio") }
-                val i = Intent(Intent.ACTION_GET_CONTENT)
-                i.type = if (audio) "audio/*" else "image/*"
-                i.addCategory(Intent.CATEGORY_OPENABLE)
-                startActivityForResult(Intent.createChooser(i, "Выбери файл"), 101)
-                return true
+                if (!greetPlayed) { greetPlayed = true; Hub.main.postDelayed({ playGreet() }, 500) }
             }
         }
         setContentView(web)
         Hub.activity = this
         web.loadUrl("file:///android_asset/launcher.html")
+        try { startForegroundService(Intent(this, DataService::class.java)) } catch (e: Exception) { }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        pushStatus()
+        Hub.service?.push()
     }
 
     private fun playGreet() {
@@ -82,37 +76,12 @@ class MainActivity : Activity() {
             if (f.exists()) mp.setDataSource(f.path)
             else {
                 val afd = assets.openFd("greet.mp3")
-                mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-                afd.close()
+                mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length); afd.close()
             }
             mp.setOnCompletionListener { it.release(); greetPlayer = null }
             mp.setOnErrorListener { p, _, _ -> p.release(); greetPlayer = null; true }
-            mp.prepare()
-            mp.start()
-            greetPlayer = mp
+            mp.prepare(); mp.start(); greetPlayer = mp
         } catch (e: Exception) { }
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != 101) return
-        if (resultCode == RESULT_OK && data?.data != null) {
-            val uri = data.data!!
-            try {
-                val isAudio = contentResolver.getType(uri)?.startsWith("audio") == true
-                val name = if (isAudio) "greet.mp3" else "bg.jpg"
-                contentResolver.openInputStream(uri)?.use { ins ->
-                    File(filesDir, name).outputStream().use { ins.copyTo(it) }
-                }
-                if (!isAudio) {
-                    val b = File(filesDir, "bg.jpg").readBytes()
-                    val d = "data:image/jpeg;base64," + Base64.encodeToString(b, Base64.NO_WRAP)
-                    web.evaluateJavascript("window.TeyesFlow && TeyesFlow.setBackground(" + JSONObject.quote(d) + ")", null)
-                }
-            } catch (e: Exception) { }
-            fileCb?.onReceiveValue(arrayOf(uri))
-        } else fileCb?.onReceiveValue(null)
-        fileCb = null
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -125,36 +94,96 @@ class MainActivity : Activity() {
         }
     }
 
-    fun launchApp(key: String) {
+    fun tryStart(pkg: String): Boolean {
+        if (pkg.isBlank()) return false
         val pm = packageManager
-        val intent: Intent? = when (key) {
-            "phone" -> Intent(Intent.ACTION_DIAL)
-            "home" -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-            else -> {
-                val pkg = Config.obj(this).optJSONObject("pkg")?.optString(key, "") ?: ""
-                if (pkg.isNotBlank()) pm.getLaunchIntentForPackage(pkg)
-                else if (key == "radio") listOf("com.pcradio", "ru.pcradio", "com.maxxt.radio", "com.android.fmradio").firstNotNullOfOrNull { pm.getLaunchIntentForPackage(it) }
-                else if (key == "radar") listOf("com.strelka", "ru.strelka", "com.antiradar", "ru.antiradar", "com.speedcam", "ru.speedcam").firstNotNullOfOrNull { pm.getLaunchIntentForPackage(it) }
-                else null
+        var i = pm.getLaunchIntentForPackage(pkg)
+        if (i == null) i = pm.getLeanbackLaunchIntentForPackage(pkg)
+        if (i == null) {
+            try {
+                val r = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).setPackage(pkg), 0)
+                val ai = r.firstOrNull()?.activityInfo
+                if (ai != null) i = Intent(Intent.ACTION_MAIN).setComponent(ComponentName(ai.packageName, ai.name))
+            } catch (e: Exception) { }
+        }
+        if (i == null) return false
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        return try {
+            startActivity(i)
+            Hub.service?.onAppLaunched(pkg)
+            true
+        } catch (e: Exception) { false }
+    }
+
+    fun launchPackage(pkg: String) {
+        if (!tryStart(pkg)) android.widget.Toast.makeText(this, "Не удалось запустить: $pkg", android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    fun launchApp(key: String) {
+        val cfg = Config.obj(this)
+        val custom = cfg.optJSONObject("pkg")?.optString(key, "") ?: ""
+        if (custom.isNotBlank() && tryStart(custom)) return
+        when (key) {
+            "phone" -> {
+                try { startActivity(Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
+                Hub.service?.onAppLaunched("com.android.dialer")
+                return
+            }
+            "home" -> {
+                Hub.service?.suppressReturn(60000)
+                try { startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
+                return
+            }
+            "settings" -> {
+                if (listOf("com.teyes.settings", "com.teyes.carsettings", "com.teyes.factorysettings").any { tryStart(it) }) return
+                try { startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
+                return
+            }
+            "bt" -> {
+                if (listOf("com.teyes.bluetooth", "com.teyes.bt", "com.teyes.btphone").any { tryStart(it) }) return
+                try { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
+                return
             }
         }
-        if (intent != null) {
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            try { startActivity(intent) } catch (e: Exception) { }
+        val cands = when (key) {
+            "nav" -> listOf("ru.yandex.yandexnavi", "ru.yandex.yandexmaps", "ru.dublgis.dgismobile")
+            "music" -> listOf("com.krosbits.musicolet", "com.teyes.music", "com.android.music", "com.maxxt.music", "com.teyes.musicplayer")
+            "radio" -> listOf("com.teyes.radio", "com.teyes.fmradio", "com.android.fmradio", "com.pcradio", "ru.pcradio", "com.maxxt.radio", "com.teyes.tuner")
+            "radar" -> listOf("com.strelka", "ru.strelka", "com.antiradar", "ru.antiradar", "com.speedcam", "ru.speedcam", "com.hudspeed")
+            "video" -> listOf("com.teyes.video", "com.mxtech.videoplayer.ad", "org.videolan.vlc", "com.android.gallery3d")
+            "weather" -> listOf("ru.yandex.weatherplugin", "com.teyes.weather", "com.gismeteo.client")
+            else -> emptyList()
         }
+        if (cands.any { tryStart(it) }) return
+        android.widget.Toast.makeText(this, "Приложение не найдено — выбери его в настройках", android.widget.Toast.LENGTH_LONG).show()
+    }
+
+    fun bringToFront() {
+        try {
+            startActivity(Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+        } catch (e: Exception) { }
     }
 
     fun statusJson(): JSONObject {
         val o = JSONObject()
         o.put("overlay", Settings.canDrawOverlays(this))
         val flat = packageName + "/" + FlowNotificationListener::class.java.name
-        val enabled = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: ""
-        o.put("notif", enabled.contains(flat))
+        val en = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_NOTIFICATION_LISTENERS) ?: ""
+        o.put("notif", en.contains(flat))
+        val accFlat = packageName + "/" + FlowAccessibilityService::class.java.name
+        val acc = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
+        o.put("accessibility", acc.contains(accFlat) || FlowAccessibilityService.connected)
+        val storage = if (Build.VERSION.SDK_INT >= 33)
+            checkSelfPermission(android.Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED
+        else checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        o.put("storage", storage)
         o.put("location", checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
         o.put("write", Settings.System.canWrite(this))
         o.put("serviceRunning", Hub.service != null)
         o.put("navConnected", FlowNotificationListener.connected)
         o.put("navTitle", FlowNotificationListener.navTitle)
+        o.put("model", Build.MODEL ?: "")
         return o
     }
 
@@ -166,11 +195,16 @@ class MainActivity : Activity() {
         super.onResume()
         pushStatus()
         Hub.service?.push()
+        Hub.service?.onTopPackage(packageName)
         window.decorView.systemUiVisibility = (
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
             View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
             View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_FULLSCREEN
         )
+    }
+
+    override fun onRequestPermissionsResult(rc: Int, p: Array<out String>, r: IntArray) {
+        super.onRequestPermissionsResult(rc, p, r); pushStatus()
     }
 
     override fun onDestroy() {
