@@ -7,6 +7,8 @@ import android.app.PendingIntent
 import android.app.Service
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothProfile
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -42,37 +44,33 @@ class DataService : Service() {
     private var lastLaunched: String? = null
     private var launchedAt = 0L
     private var suppressUntil = 0L
+    private var suppressResumeUntil = 0L
     private var homePkg = ""
     private var lastSource = "music"
     private var lastArt = ""
     private var lastArtTitle = ""
-
     private var musicWasPlaying = false
     private var lastMusicSeen = 0L
     private var resumeArmedUntil = 0L
     private var resumeAttempts = 0
     private var lastResume = 0L
     private var prevRadar = false
-
     private var sunDay = -1
     private var sunrise = 6.0
     private var sunset = 21.0
     private var nightOn = false
     private var dimApplied = false
     private var brightBefore = -1
+    private var topPkg = ""
 
     private val locListener = LocationListener { loc: Location ->
-        speed = loc.speed * 3.6f
-        lastLoc = System.currentTimeMillis()
+        speed = loc.speed * 3.6f; lastLoc = System.currentTimeMillis()
         if (loc.latitude != 0.0 || loc.longitude != 0.0) { lat = loc.latitude; lon = loc.longitude }
     }
 
     private val tick = object : Runnable {
         override fun run() {
-            updateNight()
-            watchAudio()
-            checkReturn()
-            push()
+            updateNight(); watchAudio(); checkReturn(); push()
             handler.postDelayed(this, 700)
         }
     }
@@ -103,9 +101,7 @@ class DataService : Service() {
             val cfg = Config.obj(this)
             if (cfg.optBoolean("launchOnBoot", false) && Settings.canDrawOverlays(this)) {
                 listOf(1500L, 5000L, 11000L, 20000L).forEach { d ->
-                    handler.postDelayed({
-                        if (Config.obj(this).optBoolean("launchOnBoot", false)) bring()
-                    }, d)
+                    handler.postDelayed({ if (Config.obj(this).optBoolean("launchOnBoot", false)) bring() }, d)
                 }
             }
         }
@@ -119,13 +115,55 @@ class DataService : Service() {
     }
 
     fun applyConfig() { lastPushed = ""; sunDay = -1; updateNight(); push() }
+    fun forcePush() { lastPushed = ""; push() }
     fun suppressReturn(ms: Long) { suppressUntil = System.currentTimeMillis() + ms; lastLaunched = null }
-    fun onAppLaunched(pkg: String) { lastLaunched = pkg; launchedAt = System.currentTimeMillis() }
-    fun onTopPackage(pkg: String) { if (pkg == packageName) lastLaunched = null }
+    fun onAppLaunched(pkg: String) { lastLaunched = pkg; launchedAt = System.currentTimeMillis(); topPkg = pkg }
+    fun onTopPackage(pkg: String) { topPkg = pkg; if (pkg == packageName) lastLaunched = null }
     fun armResume(ms: Long) { resumeArmedUntil = System.currentTimeMillis() + ms; resumeAttempts = 0 }
-    fun onRadarFinished() { armResume(3500) }
+    fun onRadarFinished() { armResume(6000) }
 
     private fun am() = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+    private fun btConnected(): Boolean = try {
+        val ad = BluetoothAdapter.getDefaultAdapter()
+        ad != null && ad.isEnabled && (
+            ad.getProfileConnectionState(4) == BluetoothProfile.STATE_CONNECTED ||
+            ad.getProfileConnectionState(1) == BluetoothProfile.STATE_CONNECTED)
+    } catch (e: Exception) { false }
+
+    private fun classify(pkg: String): String {
+        val p = pkg.lowercase()
+        if (p.isBlank()) return ""
+        if (p.contains("radio") || p.contains("fm") || p.contains("tuner")) return "radio"
+        if (p.contains("bluetooth") || p.contains(".bt") || p.contains("btmusic") || p.contains("a2dp")) return "bt"
+        if (p.contains("music") || p.contains("player") || p.contains("musicolet") || p.contains("spotify")) return "music"
+        return ""
+    }
+
+    private fun detectSource(active: Boolean, mode: Int, sessPkg: String): String {
+        if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION ||
+            FlowNotificationListener.callActive) return "phone"
+        val s = classify(sessPkg)
+        if (s.isNotEmpty()) return s
+        val hint = classify(topPkg.ifBlank { lastLaunched ?: "" })
+        if (active && btConnected() && (hint == "bt" || hint.isEmpty())) return "bt"
+        if (hint.isNotEmpty() && (active || System.currentTimeMillis() - launchedAt < 15000)) return hint
+        if (active && btConnected()) return "bt"
+        return lastSource
+    }
+
+    private fun sendPlay() {
+        val audio = am()
+        val c = pick()
+        if (c != null) { try { c.transportControls.play(); return } catch (e: Exception) { } }
+        try {
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY))
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY))
+        } catch (e: Exception) { }
+        try {
+            sendBroadcast(Intent("com.android.music.musicservicecommand").putExtra("command", "play"))
+        } catch (e: Exception) { }
+    }
 
     private fun watchAudio() {
         val cfg = Config.obj(this)
@@ -133,28 +171,20 @@ class DataService : Service() {
         val now = System.currentTimeMillis()
         val active = audio.isMusicActive
         val radar = FlowNotificationListener.radarActive
-        if (prevRadar && !radar) armResume(3500)
+        if (prevRadar && !radar) armResume(6000)
         prevRadar = radar
-
         if (active) { musicWasPlaying = true; lastMusicSeen = now; resumeAttempts = 0; return }
-
-        val c = pick()
-        val st = c?.playbackState?.state
+        val st = pick()?.playbackState?.state
         if (st == PlaybackState.STATE_PAUSED) { musicWasPlaying = false; return }
-
         if (!cfg.optBoolean("resumeAudio", true)) return
         if (!musicWasPlaying) return
+        if (now < suppressResumeUntil) return
         if (FlowNotificationListener.callActive || radar) return
         if (now > resumeArmedUntil) return
         if (now - lastMusicSeen < 700) return
-        if (resumeAttempts >= 2 || now - lastResume < 1600) return
-
-        resumeAttempts++
-        lastResume = now
-        try {
-            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY))
-            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY))
-        } catch (e: Exception) { }
+        if (resumeAttempts >= 4 || now - lastResume < 1500) return
+        resumeAttempts++; lastResume = now
+        sendPlay()
     }
 
     private fun sunTimes(day: Int, la: Double, lo: Double) {
@@ -207,9 +237,7 @@ class DataService : Service() {
                 }
             } catch (e: Exception) { }
         } else if (dimApplied) {
-            try {
-                if (brightBefore in 20..255) Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, brightBefore)
-            } catch (e: Exception) { }
+            try { if (brightBefore in 20..255) Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, brightBefore) } catch (e: Exception) { }
             dimApplied = false
         }
         nightOn = on
@@ -250,20 +278,9 @@ class DataService : Service() {
         return l.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: l.firstOrNull()
     }
 
-    private fun detectSource(active: Boolean, mode: Int, sessPkg: String): String {
-        if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION ||
-            FlowNotificationListener.callActive) return "phone"
-        val p = (sessPkg.ifBlank { FlowNotificationListener.mediaPkg }).lowercase()
-        if (p.isNotBlank()) {
-            if (p.contains("radio") || p.contains("fm") || p.contains("tuner")) return "radio"
-            if (p.contains("bluetooth") || p.contains(".bt") || p.contains("a2dp")) return "bt"
-            if (p.contains("music") || p.contains("player")) return "music"
-        }
-        return lastSource
-    }
-
     fun push() {
         val a = Hub.activity ?: return
+        if (!a.isLoaded()) return
         val audio = am()
         val mode = audio.mode
         val active = audio.isMusicActive
@@ -274,6 +291,7 @@ class DataService : Service() {
         val o = JSONObject()
         o.put("speed", Math.round(speed))
         o.put("gps", System.currentTimeMillis() - lastLoc < 5000)
+        o.put("bt", btConnected())
         val nav = JSONObject()
         nav.put("active", FlowNotificationListener.navActive)
         nav.put("title", FlowNotificationListener.navTitle)
@@ -337,34 +355,38 @@ class DataService : Service() {
     }
 
     fun media(cmd: String) {
+        val audio = am()
         val c = pick()
-        var handled = false
-        if (c != null) {
-            try {
-                when (cmd) {
-                    "next" -> c.transportControls.skipToNext()
-                    "prev" -> c.transportControls.skipToPrevious()
-                    "playpause" -> if (c.playbackState?.state == PlaybackState.STATE_PLAYING) {
-                        c.transportControls.pause(); musicWasPlaying = false
-                    } else c.transportControls.play()
-                }
-                handled = true
-            } catch (e: Exception) { }
-        }
-        if (!handled) {
-            val code = when (cmd) {
-                "next" -> KeyEvent.KEYCODE_MEDIA_NEXT
-                "prev" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
-                else -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+        val playingNow = audio.isMusicActive || c?.playbackState?.state == PlaybackState.STATE_PLAYING
+        when (cmd) {
+            "next" -> {
+                if (c != null) { try { c.transportControls.skipToNext() } catch (e: Exception) {} }
+                else key(KeyEvent.KEYCODE_MEDIA_NEXT)
             }
-            try {
-                val audio = am()
-                if (cmd == "playpause" && audio.isMusicActive) musicWasPlaying = false
-                audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
-                audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
-            } catch (e: Exception) { }
+            "prev" -> {
+                if (c != null) { try { c.transportControls.skipToPrevious() } catch (e: Exception) {} }
+                else key(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+            }
+            else -> {
+                if (playingNow) {
+                    musicWasPlaying = false
+                    suppressResumeUntil = System.currentTimeMillis() + 5000
+                    if (c != null) { try { c.transportControls.pause() } catch (e: Exception) {} }
+                    else key(KeyEvent.KEYCODE_MEDIA_PAUSE)
+                } else {
+                    sendPlay()
+                }
+            }
         }
-        handler.postDelayed({ lastPushed = ""; push() }, 350)
+        handler.postDelayed({ forcePush() }, 350)
+    }
+
+    private fun key(code: Int) {
+        try {
+            val audio = am()
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+        } catch (e: Exception) { }
     }
 
     fun setVolume(pct: Int) {
