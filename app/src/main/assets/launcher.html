@@ -41,10 +41,10 @@ svg{display:block}
 #splash p{position:absolute;margin-top:130px;font-size:11px;font-weight:800;letter-spacing:.3em;color:var(--dim)}
 @keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes so{to{opacity:0;visibility:hidden}}
-.wrap{height:100%;display:flex;flex-direction:column;gap:clamp(6px,1vh,12px);padding:clamp(8px,1.2vh,14px) clamp(10px,1.4vw,22px)}
+.wrap{height:100%;display:flex;flex-direction:column;gap:clamp(8px,1.3vh,15px);padding:clamp(9px,1.4vh,16px) clamp(12px,1.5vw,24px)}
 .top{flex:none;display:flex;align-items:center;gap:clamp(8px,1.4vw,18px);flex-wrap:wrap}
-.ck-big{font-size:clamp(26px,6vh,54px);font-weight:800;line-height:1;background:linear-gradient(135deg,var(--ink),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
-.ck-date{font-size:clamp(10px,1.7vh,13px);font-weight:700;color:var(--mut);text-transform:capitalize;margin-top:2px}
+.ck-big{font-size:clamp(28px,6.4vh,56px);font-weight:800;line-height:1;background:linear-gradient(135deg,var(--ink),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ck-date{font-size:clamp(10px,1.8vh,14px);font-weight:700;color:var(--mut);text-transform:capitalize;margin-top:2px}
 .ck-loc{font-size:clamp(9px,1.4vh,11px);color:var(--dim);margin-top:3px;display:flex;align-items:center;gap:6px;font-weight:700}
 .ck-loc i{width:7px;height:7px;border-radius:50%;background:var(--dim)}
 .ck-loc.on i{background:var(--green)}
@@ -56,6 +56,7 @@ svg{display:block}
 .iconbtn:active{transform:scale(.92);color:var(--acc)}
 .iconbtn svg{width:19px;height:19px;stroke:currentColor}
 .iconbtn.on{color:var(--acc);border-color:var(--acc);background:rgb(255 176 32/.1)}
+#sndIco,#muteIco,#muPlayIco{display:grid;place-items:center}
 .setup-btn{background:transparent;border:1px solid var(--line2);color:var(--mut);font-weight:800;font-size:clamp(9px,1.5vh,11px);padding:clamp(8px,1.3vh,11px) clamp(10px,1.1vw,14px);border-radius:11px;cursor:pointer;letter-spacing:.07em;text-transform:uppercase;display:flex;gap:7px;align-items:center}
 .setup-btn:active{color:var(--acc);border-color:var(--acc)}
 .setup-btn svg{width:15px;height:15px;stroke:currentColor}
@@ -80,64 +81,64 @@ svg{display:block}
 #callbar .cn b{font-size:clamp(12px,2.2vh,17px);font-weight:800;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #callbar .cn span{font-size:clamp(9px,1.4vh,11px);color:var(--mut);font-weight:700}
 #callbar button{border:none;background:var(--green);color:#06140c;font-weight:800;font-size:clamp(10px,1.6vh,12px);padding:clamp(6px,1vh,9px) 15px;border-radius:10px;cursor:pointer}
-.mid{flex:none;height:clamp(150px,25vh,240px);display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(8px,1vw,16px);min-height:0}
-.card{border-radius:18px;padding:clamp(9px,1.4vh,16px);position:relative;overflow:hidden;min-height:0;display:flex;flex-direction:column}
+.mid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(10px,1.2vw,18px)}
+.card{border-radius:20px;padding:clamp(12px,2vh,22px);position:relative;overflow:hidden;min-height:0;display:flex;flex-direction:column}
 .nav-card{background:linear-gradient(160deg,rgb(45 212 255/.10),rgb(45 212 255/.02));border:1px solid rgb(45 212 255/.22)}
 .mu-card{background:linear-gradient(160deg,rgb(255 79 216/.10),rgb(255 79 216/.02));border:1px solid rgb(255 79 216/.22)}
 body.night .nav-card{background:linear-gradient(160deg,rgb(255 160 60/.10),rgb(255 120 40/.02));border-color:rgb(255 160 60/.24)}
 body.night .mu-card{background:linear-gradient(160deg,rgb(255 120 60/.10),rgb(255 90 30/.02));border-color:rgb(255 120 60/.24)}
-.chead{flex:none;display:flex;align-items:center;gap:8px;font-size:clamp(9px,1.4vh,11px);font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:clamp(4px,.8vh,9px);min-width:0}
+.chead{flex:none;display:flex;align-items:center;gap:8px;font-size:clamp(9px,1.5vh,11px);font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:clamp(6px,1.1vh,13px);min-width:0}
 .chead .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .nav-card .chead{color:var(--cyan)}.mu-card .chead{color:var(--magenta)}
 .chead svg{width:14px;height:14px;flex:none;stroke:currentColor}
-.src{margin-left:auto;flex:none;display:flex;gap:4px}
-.src button{border:1px solid rgb(255 255 255/.12);background:rgb(255 255 255/.05);color:var(--mut);font-size:clamp(8px,1.2vh,10px);font-weight:800;padding:clamp(3px,.5vh,5px) clamp(5px,.7vw,9px);border-radius:8px;cursor:pointer;white-space:nowrap}
-.src button.on{background:var(--magenta);border-color:var(--magenta);color:#0a0f1c}
-.nav-body{display:flex;gap:clamp(9px,1.1vw,16px);align-items:center;flex:1;min-height:0;overflow:hidden}
-.nav-arrow{width:clamp(44px,8vh,80px);height:clamp(44px,8vh,80px);flex:none;border-radius:16px;display:grid;place-items:center;background:rgb(45 212 255/.14);border:1px solid rgb(45 212 255/.4)}
+.src{margin-left:auto;flex:none;display:flex;gap:5px;pointer-events:none}
+.src span{border:1px solid rgb(255 255 255/.1);background:rgb(255 255 255/.04);color:var(--dim);font-size:clamp(8px,1.3vh,10px);font-weight:800;padding:clamp(3px,.5vh,5px) clamp(6px,.7vw,9px);border-radius:8px;white-space:nowrap;transition:.25s;opacity:.55}
+.src span.on{background:var(--magenta);border-color:var(--magenta);color:#0a0f1c;opacity:1;box-shadow:0 0 14px rgb(255 79 216/.4)}
+.nav-body{display:flex;gap:clamp(11px,1.3vw,20px);align-items:center;flex:1;min-height:0;overflow:hidden}
+.nav-arrow{width:clamp(52px,10vh,96px);height:clamp(52px,10vh,96px);flex:none;border-radius:18px;display:grid;place-items:center;background:rgb(45 212 255/.14);border:1px solid rgb(45 212 255/.4)}
 body.night .nav-arrow{background:rgb(255 160 60/.14);border-color:rgb(255 160 60/.4)}
 .nav-arrow svg{width:55%;height:55%;stroke:var(--cyan)}
 .nav-arrow.pulse{animation:np 1s infinite}
 @keyframes np{0%,100%{box-shadow:0 0 0 0 rgb(255 176 32/.5)}50%{box-shadow:0 0 0 10px rgb(255 176 32/0)}}
 .nav-txt{min-width:0;flex:1}
-.nav-dist{font-family:var(--mono);font-size:clamp(18px,4.2vh,38px);font-weight:800;color:var(--cyan);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nav-st{font-size:clamp(11px,2vh,16px);font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nav-meta{font-size:clamp(8px,1.3vh,11px);font-weight:700;color:var(--mut);margin-top:4px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nav-prog{flex:none;height:4px;border-radius:3px;background:#1b2740;margin-top:clamp(4px,.8vh,9px);overflow:hidden}
+.nav-dist{font-family:var(--mono);font-size:clamp(22px,5vh,46px);font-weight:800;color:var(--cyan);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-st{font-size:clamp(12px,2.3vh,18px);font-weight:700;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-meta{font-size:clamp(9px,1.5vh,12px);font-weight:700;color:var(--mut);margin-top:5px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-prog{flex:none;height:5px;border-radius:3px;background:#1b2740;margin-top:clamp(6px,1.1vh,13px);overflow:hidden}
 .nav-prog i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--cyan),var(--green))}
-.nav-idle{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,.8vh,9px);text-align:center;color:var(--mut)}
-.nav-idle svg{width:clamp(24px,4.5vh,42px);height:clamp(24px,4.5vh,42px);stroke:var(--dim);opacity:.6}
-.nav-idle p{font-size:clamp(9px,1.5vh,12px);font-weight:700;max-width:300px;line-height:1.3}
-.nav-idle button{background:var(--cyan);color:#0a0f1c;border:none;font-weight:800;padding:clamp(6px,1vh,9px) 16px;border-radius:10px;cursor:pointer;font-size:clamp(9px,1.5vh,12px)}
+.nav-idle{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.2vh,14px);text-align:center;color:var(--mut)}
+.nav-idle svg{width:clamp(30px,6vh,56px);height:clamp(30px,6vh,56px);stroke:var(--dim);opacity:.6}
+.nav-idle p{font-size:clamp(10px,1.8vh,14px);font-weight:700;max-width:320px;line-height:1.35}
+.nav-idle button{background:var(--cyan);color:#0a0f1c;border:none;font-weight:800;padding:clamp(8px,1.3vh,12px) 20px;border-radius:12px;cursor:pointer;font-size:clamp(10px,1.7vh,13px)}
 .nav-card.idle .nav-body,.nav-card.idle .nav-prog{display:none}
 .nav-card.idle .nav-idle{display:flex}
-.mu-body{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(9px,1.1vw,16px);align-items:center;flex:1;min-height:0;overflow:hidden}
-.mu-cover{width:clamp(52px,9vh,88px);height:clamp(52px,9vh,88px);flex:none;border-radius:14px;background:linear-gradient(135deg,#ff4fd8,#2dd4ff);background-size:cover;background-position:center;box-shadow:0 8px 20px rgb(0 0 0/.45);display:grid;place-items:center}
+.mu-body{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(11px,1.3vw,20px);align-items:center;flex:1;min-height:0;overflow:hidden}
+.mu-cover{width:clamp(60px,12vh,116px);height:clamp(60px,12vh,116px);flex:none;border-radius:16px;background:linear-gradient(135deg,#ff4fd8,#2dd4ff);background-size:cover;background-position:center;box-shadow:0 10px 26px rgb(0 0 0/.45);display:grid;place-items:center}
 .mu-cover svg{width:42%;height:42%;stroke:rgb(10 15 28/.55)}
 .mu-meta{min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center}
-.mu-title{font-size:clamp(13px,2.4vh,20px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
-.mu-artist{font-size:clamp(10px,1.7vh,13px);font-weight:600;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mu-times{display:flex;justify-content:space-between;font-family:var(--mono);font-size:clamp(8px,1.2vh,10px);color:var(--dim);margin-top:clamp(3px,.6vh,7px)}
-.mu-prog{height:4px;border-radius:3px;background:#1b2740;margin-top:3px;overflow:hidden;flex:none}
+.mu-title{font-size:clamp(15px,2.9vh,24px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.mu-artist{font-size:clamp(11px,1.9vh,15px);font-weight:600;color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-times{display:flex;justify-content:space-between;font-family:var(--mono);font-size:clamp(9px,1.4vh,11px);color:var(--dim);margin-top:clamp(5px,.9vh,11px)}
+.mu-prog{height:5px;border-radius:3px;background:#1b2740;margin-top:4px;overflow:hidden;flex:none}
 .mu-prog i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--magenta),var(--acc))}
-.mu-live{display:none;align-items:center;gap:6px;margin-top:clamp(3px,.6vh,7px);font-size:clamp(8px,1.2vh,10px);font-weight:800;color:var(--magenta);letter-spacing:.1em}
+.mu-live{display:none;align-items:center;gap:6px;margin-top:clamp(5px,.9vh,11px);font-size:clamp(9px,1.4vh,11px);font-weight:800;color:var(--magenta);letter-spacing:.1em}
 .mu-live i{width:7px;height:7px;border-radius:50%;background:var(--magenta);animation:cp 1.2s infinite}
 .mu-card.live .mu-times,.mu-card.live .mu-prog{display:none}
 .mu-card.live .mu-live{display:flex}
-.mu-ctl{display:flex;flex-direction:column;gap:7px;align-items:center}
-.mu-btn{width:clamp(32px,5.4vh,46px);height:clamp(32px,5.4vh,46px);border-radius:50%;border:1px solid rgb(255 255 255/.12);background:rgb(255 255 255/.06);color:var(--mut);cursor:pointer;display:grid;place-items:center}
+.mu-ctl{display:flex;flex-direction:column;gap:clamp(7px,1.2vh,12px);align-items:center}
+.mu-btn{width:clamp(36px,6vh,50px);height:clamp(36px,6vh,50px);border-radius:50%;border:1px solid rgb(255 255 255/.12);background:rgb(255 255 255/.06);color:var(--mut);cursor:pointer;display:grid;place-items:center}
 .mu-btn:active{transform:scale(.9)}
-.mu-btn svg{width:clamp(13px,2.2vh,18px);height:clamp(13px,2.2vh,18px)}
-.mu-btn.play{width:clamp(40px,6.8vh,58px);height:clamp(40px,6.8vh,58px);background:var(--magenta);border-color:var(--magenta);color:#0a0f1c}
-.mu-btn.play svg{width:clamp(17px,3vh,24px);height:clamp(17px,3vh,24px)}
-.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(96px,10vw,160px),1fr));grid-auto-rows:minmax(clamp(110px,18vh,190px),1fr);gap:clamp(8px,1vw,14px)}
-.tile{background:rgb(255 255 255/.045);border:1px solid rgb(255 255 255/.09);border-radius:18px;padding:clamp(8px,1.4vh,16px) clamp(4px,.6vw,9px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.1vh,12px);cursor:pointer;color:var(--ink);min-height:0}
-.tile:active{transform:scale(.95);border-color:var(--tc)}
-.tile .ti{width:clamp(48px,9vh,80px);height:clamp(48px,9vh,80px);flex:none;border-radius:18px;display:grid;place-items:center;background:var(--tc);box-shadow:0 6px 16px rgb(0 0 0/.35);font-size:clamp(20px,3.6vh,32px);font-weight:800;color:#0a0f1c;overflow:hidden}
+.mu-btn svg{width:clamp(14px,2.4vh,19px);height:clamp(14px,2.4vh,19px)}
+.mu-btn.play{width:clamp(46px,7.6vh,62px);height:clamp(46px,7.6vh,62px);background:var(--magenta);border-color:var(--magenta);color:#0a0f1c}
+.mu-btn.play svg{width:clamp(19px,3.2vh,26px);height:clamp(19px,3.2vh,26px)}
+.grid{flex:none;display:grid;grid-template-columns:repeat(auto-fit,clamp(96px,13vh,132px));grid-auto-rows:clamp(96px,13vh,132px);gap:clamp(9px,1.1vw,16px);justify-content:center;align-content:center}
+.tile{aspect-ratio:1/1;background:rgb(255 255 255/.045);border:1px solid rgb(255 255 255/.09);border-radius:18px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.1vh,11px);cursor:pointer;color:var(--ink);min-height:0}
+.tile:active{transform:scale(.94);border-color:var(--tc)}
+.tile .ti{width:clamp(40px,6.6vh,56px);height:clamp(40px,6.6vh,56px);flex:none;border-radius:15px;display:grid;place-items:center;background:var(--tc);box-shadow:0 5px 14px rgb(0 0 0/.35);font-size:clamp(18px,3vh,26px);font-weight:800;color:#0a0f1c;overflow:hidden}
 .tile .ti svg{width:56%;height:56%;stroke:#0a0f1c}
 .tile .ti img{width:78%;height:78%;object-fit:contain}
-.tile span{font-size:clamp(12px,2.2vh,16px);font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.dock{flex:none;border-top:1px solid var(--line);padding-top:clamp(5px,.8vh,10px);display:flex;gap:clamp(6px,.9vw,12px);align-items:center;flex-wrap:wrap}
+.tile span{font-size:clamp(10px,1.7vh,13px);font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dock{flex:none;border-top:1px solid var(--line);padding-top:clamp(6px,.9vh,12px);display:flex;gap:clamp(6px,.9vw,12px);align-items:center;flex-wrap:wrap}
 .dock .group{display:flex;align-items:center;gap:8px;flex:1;min-width:120px}
 .dock svg{width:19px;height:19px;stroke:var(--mut);flex:none}
 .dock input[type=range]{-webkit-appearance:none;flex:1;height:6px;border-radius:4px;background:linear-gradient(90deg,var(--acc) var(--fill,50%),#22304d var(--fill,50%));cursor:pointer}
@@ -150,8 +151,8 @@ body.night .nav-arrow{background:rgb(255 160 60/.14);border-color:rgb(255 160 60
 .dock-btn.home svg{stroke:#0a0f1c}
 body.compact .ck-big{font-size:clamp(22px,5vh,36px)}
 body.compact .nav-idle p{display:none}
-body.stacked .mid{grid-template-columns:1fr;height:auto;overflow-y:auto}
-body.stacked .card{min-height:clamp(130px,22vh,220px)}
+body.stacked .mid{grid-template-columns:1fr;overflow-y:auto}
+body.stacked .card{min-height:clamp(120px,20vh,200px)}
 body.tiny .ck-date,body.tiny .ck-loc,body.tiny .nav-meta{display:none}
 .overlay{position:fixed;inset:0;background:rgb(4 6 11/.97);z-index:100;display:none;overflow-y:auto;padding:22px 16px}
 body.night .overlay{background:rgb(10 6 3/.97)}
@@ -291,17 +292,17 @@ body.night .overlay{background:rgb(10 6 3/.97)}
 
     <div class="card mu-card live" id="muCard">
       <div class="chead"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="lbl" id="muHead">Сейчас играет</span>
-        <div class="src">
-          <button data-src="music">Музыка</button>
-          <button data-src="radio">Радио</button>
-          <button data-src="bt">Bluetooth</button>
+        <div class="src" id="srcInd" aria-hidden="true">
+          <span data-src="music">Музыка</span>
+          <span data-src="radio">Радио</span>
+          <span data-src="bt">Bluetooth</span>
         </div>
       </div>
       <div class="mu-body">
         <div class="mu-cover" id="muCover"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
         <div class="mu-meta">
           <div class="mu-title" id="muTitle">Ничего не играет</div>
-          <div class="mu-artist" id="muArtist">выбери источник сверху</div>
+          <div class="mu-artist" id="muArtist">источник определится сам</div>
           <div class="mu-times"><span id="muCur">0:00</span><span id="muDur">0:00</span></div>
           <div class="mu-prog"><i id="muProg"></i></div>
           <div class="mu-live"><i></i><span id="muLiveTxt">ПРЯМОЙ ЭФИР</span></div>
@@ -363,9 +364,9 @@ body.night .overlay{background:rgb(10 6 3/.97)}
   <div class="scard"><h2>Разрешения</h2>
     <div class="prow"><span class="pdot" id="dOverlay"></span><div class="pn"><b>Поверх других приложений</b><span>автозапуск и возврат</span></div><button class="pbtn" data-req="overlay">Открыть</button></div>
     <div class="prow"><span class="pdot" id="dNotif"></span><div class="pn"><b>Доступ к уведомлениям</b><span>навигация, плеер, антирадар, вызовы</span></div><button class="pbtn" data-req="notif">Открыть</button></div>
-    <div class="prow"><span class="pdot" id="dAcc"></span><div class="pn"><b>Спец. возможности</b><span>не нужны, если панель — лаунчер; прошивка может сбрасывать</span></div><button class="pbtn" data-req="accessibility">Открыть</button></div>
-    <div class="prow"><span class="pdot" id="dStorage"></span><div class="pn"><b>Память устройства</b><span>обои и приветствие; если есть — откроются настройки приложения</span></div><button class="pbtn" data-req="storage">Открыть</button></div>
-    <div class="prow"><span class="pdot" id="dLoc"></span><div class="pn"><b>Местоположение</b><span>если есть — откроются настройки GPS</span></div><button class="pbtn" data-req="location">Открыть</button></div>
+    <div class="prow"><span class="pdot" id="dAcc"></span><div class="pn"><b>Спец. возможности</b><span>не нужны, если панель — лаунчер</span></div><button class="pbtn" data-req="accessibility">Открыть</button></div>
+    <div class="prow"><span class="pdot" id="dStorage"></span><div class="pn"><b>Память устройства</b><span>обои и приветствие</span></div><button class="pbtn" data-req="storage">Открыть</button></div>
+    <div class="prow"><span class="pdot" id="dLoc"></span><div class="pn"><b>Местоположение</b><span>скорость и закат</span></div><button class="pbtn" data-req="location">Открыть</button></div>
     <div class="prow"><span class="pdot" id="dWrite"></span><div class="pn"><b>Изменение системных настроек</b><span>яркость</span></div><button class="pbtn" data-req="write">Открыть</button></div>
     <div class="prow"><span class="pdot ok"></span><div class="pn"><b>Автозапуск в настройках магнитолы</b><span>белый список Teyes</span></div><button class="pbtn" data-req="autostart">Открыть</button></div>
   </div>
@@ -609,7 +610,7 @@ function applyBg(url){
   document.body.classList.add('hasbg');
   document.body.style.backgroundImage='linear-gradient(rgb(5 7 13/.55),rgb(5 7 13/.8)), url("'+url+'")';
 }
-function setSource(s){ document.querySelectorAll('.src button').forEach(b=>b.classList.toggle('on',b.dataset.src===s)); }
+function setSource(s){ document.querySelectorAll('#srcInd span').forEach(b=>b.classList.toggle('on',b.dataset.src===s)); }
 function renderMedia(){
   const s=MED.source||'idle';
   $('muCard').classList.toggle('live', MED.live||MED.dur<=0);
@@ -680,7 +681,7 @@ window.TeyesFlow={
         let k='straight';
         if(t.includes('направо'))k='right';else if(t.includes('налево'))k='left';
         else if(t.includes('круг')||t.includes('кольц'))k='round';else if(t.includes('прибыл'))k='flag';
-        $('navArrow').innerHTML=svg(k,40);
+        $('navArrow').innerHTML=svg(k,44);
         $('navDist').textContent=d.nav.title||'—';
         $('navSt').textContent=d.nav.text||'Маршрут';
         const dist=parseInt(d.nav.title)||0;
@@ -715,10 +716,6 @@ $('muNext').addEventListener('click',()=>{click();if(B)B.media('next');});
 $('muPrev').addEventListener('click',()=>{click();if(B)B.media('prev');});
 $('muteB').addEventListener('click',()=>{click();if(B)B.toggleMute();});
 document.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{click();if(B)B.launchApp(b.dataset.k);}));
-document.querySelectorAll('.src button').forEach(b=>b.addEventListener('click',()=>{
-  click(); const s=b.dataset.src;
-  if(B){ if(s==='bt') B.launchApp('bt'); else B.launchApp(s); }
-}));
 document.querySelectorAll('[data-req]').forEach(b=>b.addEventListener('click',()=>{
   if(!B)return;
   const m={overlay:'requestOverlay',notif:'requestNotif',accessibility:'requestAccessibility',storage:'requestStorage',location:'requestLocation',write:'requestWrite',autostart:'openAutostart',homesettings:'openHomeSettings'}[b.dataset.req];
@@ -892,7 +889,7 @@ function loop(now){
 }
 $('muPlayIco').innerHTML=svg('play',22);
 $('muteIco').innerHTML=svg('vol',20);
-$('navArrow').innerHTML=svg('straight',40);
+$('navArrow').innerHTML=svg('straight',44);
 setFill($('volR'));setFill($('brR'));
 loadCfg();loadApps();renderGrid();renderMedia();applyNight();requestAnimationFrame(loop);
 sortableRows($('orderList'),$('setup'),applyOrder);
@@ -914,11 +911,12 @@ if(B){
   let sp=42, t=0;
   setInterval(()=>{
     sp=clamp(sp+(Math.random()*8-4),0,120); t++;
-    TeyesFlow.push({speed:Math.round(sp),gps:true,bt:false,night:(t%40)>20,sunrise:'06.40',sunset:'20.10',
+    const src=['radio','music','bt'][Math.floor(t/12)%3];
+    TeyesFlow.push({speed:Math.round(sp),gps:true,bt:src==='bt',night:(t%40)>20,sunrise:'06.40',sunset:'20.10',
       call:{active:false},
       radar:(t%18<6)?{active:true,dist:400-(t%6)*60,limit:60,type:'КАМЕРА',text:'Стрелка · контроль скорости',stamp:Math.floor(t/18)}:{active:false},
       nav:{active:true,title:'300 м',text:'Направо · Комсомольская улица'},
-      media:{title:'Европа Плюс',artist:'104.7 FM',playing:true,pos:0,dur:0,live:true,source:'radio'},
+      media:{title:src==='radio'?'Европа Плюс':(src==='bt'?'Track from phone':'Nightrider'),artist:src==='radio'?'104.7 FM':(src==='bt'?'iPhone · Bluetooth':'Кино'),playing:true,pos:src==='music'?34000:0,dur:src==='music'?214000:0,live:src!=='music',source:src},
       vol:65,muted:false,bright:80});
   },1200);
 }
