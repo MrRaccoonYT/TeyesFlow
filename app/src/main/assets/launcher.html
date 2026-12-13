@@ -17,6 +17,8 @@
 body[data-accent="cyan"]{--acc:#2dd4ff;--acc2:#ffb020}
 body[data-accent="magenta"]{--acc:#ff4fd8;--acc2:#2dd4ff}
 body[data-accent="lime"]{--acc:#b6ff3d;--acc2:#2dd4ff}
+body.night{--acc:#ffa338;--acc2:#ff7a4d;--cyan:#ffb86b;--magenta:#ff8a5c;--ink:#ffe9cf;--mut:#c9a982;--dim:#8a7358;
+  --bg0:#0a0603;--bg1:#130c05;--bg2:#1b1208;--line:#33240f;--line2:#4a3316}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{height:100%;overflow:hidden;background:var(--bg0);color:var(--ink);font-family:var(--font)}
 body{background:radial-gradient(900px 480px at 10% -10%,rgb(45 212 255/.09),transparent 60%),
@@ -33,18 +35,16 @@ svg{display:block}
 ::-webkit-scrollbar{width:8px}
 ::-webkit-scrollbar-track{background:var(--bg1)}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--acc),var(--acc2));border-radius:5px}
-
 #splash{position:fixed;inset:0;z-index:200;background:var(--bg0);display:grid;place-items:center;animation:so .35s ease .45s forwards}
 #splash .ring{width:74px;height:74px;border-radius:20px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
 #splash .ring svg{width:38px;height:38px;stroke:#0a0f1c}
 #splash p{position:absolute;margin-top:130px;font-size:11px;font-weight:800;letter-spacing:.3em;color:var(--dim)}
 @keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes so{to{opacity:0;visibility:hidden}}
-
-.wrap{height:100%;display:flex;flex-direction:column;gap:clamp(6px,1.1vh,13px);padding:clamp(8px,1.3vh,15px) clamp(10px,1.4vw,22px)}
+.wrap{height:100%;display:flex;flex-direction:column;gap:clamp(6px,1vh,12px);padding:clamp(8px,1.2vh,14px) clamp(10px,1.4vw,22px)}
 .top{flex:none;display:flex;align-items:center;gap:clamp(8px,1.4vw,18px);flex-wrap:wrap}
-.ck-big{font-size:clamp(28px,6.6vh,58px);font-weight:800;line-height:1;background:linear-gradient(135deg,var(--ink),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
-.ck-date{font-size:clamp(10px,1.8vh,14px);font-weight:700;color:var(--mut);text-transform:capitalize;margin-top:2px}
+.ck-big{font-size:clamp(26px,6vh,54px);font-weight:800;line-height:1;background:linear-gradient(135deg,var(--ink),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ck-date{font-size:clamp(10px,1.7vh,13px);font-weight:700;color:var(--mut);text-transform:capitalize;margin-top:2px}
 .ck-loc{font-size:clamp(9px,1.4vh,11px);color:var(--dim);margin-top:3px;display:flex;align-items:center;gap:6px;font-weight:700}
 .ck-loc i{width:7px;height:7px;border-radius:50%;background:var(--dim)}
 .ck-loc.on i{background:var(--green)}
@@ -59,9 +59,8 @@ svg{display:block}
 .setup-btn{background:transparent;border:1px solid var(--line2);color:var(--mut);font-weight:800;font-size:clamp(9px,1.5vh,11px);padding:clamp(8px,1.3vh,11px) clamp(10px,1.1vw,14px);border-radius:11px;cursor:pointer;letter-spacing:.07em;text-transform:uppercase;display:flex;gap:7px;align-items:center}
 .setup-btn:active{color:var(--acc);border-color:var(--acc)}
 .setup-btn svg{width:15px;height:15px;stroke:currentColor}
-
 #radar{flex:none;display:none;align-items:center;gap:clamp(9px,1.1vw,16px);border-radius:16px;padding:clamp(7px,1.2vh,13px) clamp(10px,1.2vw,16px);
-  background:linear-gradient(90deg,rgb(255 77 94/.24),rgb(255 176 32/.12));border:1px solid rgb(255 77 94/.55);box-shadow:0 0 26px rgb(255 77 94/.2)}
+  background:linear-gradient(90deg,rgb(255 77 94/.24),rgb(255 176 32/.12));border:1px solid rgb(255 77 94/.55)}
 #radar.on{display:flex;animation:rp 1.15s ease-in-out infinite}
 @keyframes rp{0%,100%{box-shadow:0 0 0 0 rgb(255 77 94/.35)}50%{box-shadow:0 0 0 10px rgb(255 77 94/0)}}
 #radar .ric{width:clamp(34px,5.6vh,48px);height:clamp(34px,5.6vh,48px);flex:none;border-radius:13px;background:var(--red);display:grid;place-items:center}
@@ -81,68 +80,64 @@ svg{display:block}
 #callbar .cn b{font-size:clamp(12px,2.2vh,17px);font-weight:800;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #callbar .cn span{font-size:clamp(9px,1.4vh,11px);color:var(--mut);font-weight:700}
 #callbar button{border:none;background:var(--green);color:#06140c;font-weight:800;font-size:clamp(10px,1.6vh,12px);padding:clamp(6px,1vh,9px) 15px;border-radius:10px;cursor:pointer}
-
-.mid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1vw,16px)}
-.card{border-radius:18px;padding:clamp(9px,1.4vh,18px);position:relative;overflow:hidden;min-height:0;display:flex;flex-direction:column}
+.mid{flex:none;height:clamp(150px,25vh,240px);display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(8px,1vw,16px);min-height:0}
+.card{border-radius:18px;padding:clamp(9px,1.4vh,16px);position:relative;overflow:hidden;min-height:0;display:flex;flex-direction:column}
 .nav-card{background:linear-gradient(160deg,rgb(45 212 255/.10),rgb(45 212 255/.02));border:1px solid rgb(45 212 255/.22)}
 .mu-card{background:linear-gradient(160deg,rgb(255 79 216/.10),rgb(255 79 216/.02));border:1px solid rgb(255 79 216/.22)}
 body.night .nav-card{background:linear-gradient(160deg,rgb(255 160 60/.10),rgb(255 120 40/.02));border-color:rgb(255 160 60/.24)}
 body.night .mu-card{background:linear-gradient(160deg,rgb(255 120 60/.10),rgb(255 90 30/.02));border-color:rgb(255 120 60/.24)}
-.chead{flex:none;display:flex;align-items:center;gap:8px;font-size:clamp(9px,1.5vh,11px);font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:clamp(5px,.9vh,11px);min-width:0}
+.chead{flex:none;display:flex;align-items:center;gap:8px;font-size:clamp(9px,1.4vh,11px);font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:clamp(4px,.8vh,9px);min-width:0}
 .chead .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .nav-card .chead{color:var(--cyan)}.mu-card .chead{color:var(--magenta)}
 .chead svg{width:14px;height:14px;flex:none;stroke:currentColor}
 .src{margin-left:auto;flex:none;display:flex;gap:4px}
-.src button{border:1px solid rgb(255 255 255/.12);background:rgb(255 255 255/.05);color:var(--mut);font-size:clamp(8px,1.3vh,10px);font-weight:800;padding:clamp(3px,.5vh,5px) clamp(5px,.7vw,9px);border-radius:8px;cursor:pointer;white-space:nowrap}
+.src button{border:1px solid rgb(255 255 255/.12);background:rgb(255 255 255/.05);color:var(--mut);font-size:clamp(8px,1.2vh,10px);font-weight:800;padding:clamp(3px,.5vh,5px) clamp(5px,.7vw,9px);border-radius:8px;cursor:pointer;white-space:nowrap}
 .src button.on{background:var(--magenta);border-color:var(--magenta);color:#0a0f1c}
-.nav-body{display:flex;gap:clamp(9px,1.1vw,18px);align-items:center;flex:1;min-height:0;overflow:hidden}
-.nav-arrow{width:clamp(46px,9vh,88px);height:clamp(46px,9vh,88px);flex:none;border-radius:18px;display:grid;place-items:center;background:rgb(45 212 255/.14);border:1px solid rgb(45 212 255/.4)}
+.nav-body{display:flex;gap:clamp(9px,1.1vw,16px);align-items:center;flex:1;min-height:0;overflow:hidden}
+.nav-arrow{width:clamp(44px,8vh,80px);height:clamp(44px,8vh,80px);flex:none;border-radius:16px;display:grid;place-items:center;background:rgb(45 212 255/.14);border:1px solid rgb(45 212 255/.4)}
 body.night .nav-arrow{background:rgb(255 160 60/.14);border-color:rgb(255 160 60/.4)}
 .nav-arrow svg{width:55%;height:55%;stroke:var(--cyan)}
 .nav-arrow.pulse{animation:np 1s infinite}
 @keyframes np{0%,100%{box-shadow:0 0 0 0 rgb(255 176 32/.5)}50%{box-shadow:0 0 0 10px rgb(255 176 32/0)}}
 .nav-txt{min-width:0;flex:1}
-.nav-dist{font-family:var(--mono);font-size:clamp(20px,4.6vh,42px);font-weight:800;color:var(--cyan);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nav-st{font-size:clamp(11px,2.1vh,17px);font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nav-meta{font-size:clamp(8px,1.4vh,11px);font-weight:700;color:var(--mut);margin-top:4px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nav-prog{flex:none;height:4px;border-radius:3px;background:#1b2740;margin-top:clamp(5px,.9vh,11px);overflow:hidden}
+.nav-dist{font-family:var(--mono);font-size:clamp(18px,4.2vh,38px);font-weight:800;color:var(--cyan);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-st{font-size:clamp(11px,2vh,16px);font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-meta{font-size:clamp(8px,1.3vh,11px);font-weight:700;color:var(--mut);margin-top:4px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-prog{flex:none;height:4px;border-radius:3px;background:#1b2740;margin-top:clamp(4px,.8vh,9px);overflow:hidden}
 .nav-prog i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--cyan),var(--green))}
-.nav-idle{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1vh,12px);text-align:center;color:var(--mut)}
-.nav-idle svg{width:clamp(26px,5vh,48px);height:clamp(26px,5vh,48px);stroke:var(--dim);opacity:.6}
-.nav-idle p{font-size:clamp(10px,1.7vh,13px);font-weight:700;max-width:320px;line-height:1.35}
-.nav-idle button{background:var(--cyan);color:#0a0f1c;border:none;font-weight:800;padding:clamp(7px,1.2vh,11px) 20px;border-radius:12px;cursor:pointer;font-size:clamp(10px,1.6vh,13px)}
+.nav-idle{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,.8vh,9px);text-align:center;color:var(--mut)}
+.nav-idle svg{width:clamp(24px,4.5vh,42px);height:clamp(24px,4.5vh,42px);stroke:var(--dim);opacity:.6}
+.nav-idle p{font-size:clamp(9px,1.5vh,12px);font-weight:700;max-width:300px;line-height:1.3}
+.nav-idle button{background:var(--cyan);color:#0a0f1c;border:none;font-weight:800;padding:clamp(6px,1vh,9px) 16px;border-radius:10px;cursor:pointer;font-size:clamp(9px,1.5vh,12px)}
 .nav-card.idle .nav-body,.nav-card.idle .nav-prog{display:none}
 .nav-card.idle .nav-idle{display:flex}
-.mu-body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(9px,1.1vw,18px);align-items:stretch;flex:1;min-height:0;overflow:hidden}
-.mu-cover{width:clamp(50px,10vh,104px);height:clamp(50px,10vh,104px);align-self:start;flex:none;border-radius:16px;background:linear-gradient(135deg,#ff4fd8,#2dd4ff);background-size:cover;background-position:center;box-shadow:0 8px 22px rgb(0 0 0/.45);display:grid;place-items:center}
+.mu-body{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(9px,1.1vw,16px);align-items:center;flex:1;min-height:0;overflow:hidden}
+.mu-cover{width:clamp(52px,9vh,88px);height:clamp(52px,9vh,88px);flex:none;border-radius:14px;background:linear-gradient(135deg,#ff4fd8,#2dd4ff);background-size:cover;background-position:center;box-shadow:0 8px 20px rgb(0 0 0/.45);display:grid;place-items:center}
 .mu-cover svg{width:42%;height:42%;stroke:rgb(10 15 28/.55)}
-.mu-meta{min-width:0;min-height:0;display:flex;flex-direction:column}
-.mu-title{font-size:clamp(13px,2.6vh,22px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
-.mu-artist{font-size:clamp(10px,1.8vh,14px);font-weight:600;color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mu-times{display:flex;justify-content:space-between;font-family:var(--mono);font-size:clamp(8px,1.4vh,11px);color:var(--dim);margin-top:clamp(4px,.8vh,9px)}
+.mu-meta{min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.mu-title{font-size:clamp(13px,2.4vh,20px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.mu-artist{font-size:clamp(10px,1.7vh,13px);font-weight:600;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-times{display:flex;justify-content:space-between;font-family:var(--mono);font-size:clamp(8px,1.2vh,10px);color:var(--dim);margin-top:clamp(3px,.6vh,7px)}
 .mu-prog{height:4px;border-radius:3px;background:#1b2740;margin-top:3px;overflow:hidden;flex:none}
 .mu-prog i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--magenta),var(--acc))}
-.mu-live{display:none;align-items:center;gap:6px;margin-top:clamp(4px,.8vh,9px);font-size:clamp(8px,1.4vh,11px);font-weight:800;color:var(--magenta);letter-spacing:.1em}
+.mu-live{display:none;align-items:center;gap:6px;margin-top:clamp(3px,.6vh,7px);font-size:clamp(8px,1.2vh,10px);font-weight:800;color:var(--magenta);letter-spacing:.1em}
 .mu-live i{width:7px;height:7px;border-radius:50%;background:var(--magenta);animation:cp 1.2s infinite}
 .mu-card.live .mu-times,.mu-card.live .mu-prog{display:none}
 .mu-card.live .mu-live{display:flex}
-.mu-ctl{display:flex;gap:9px;margin-top:auto;padding-top:clamp(4px,.8vh,9px);align-items:center}
-.mu-btn{width:clamp(34px,6vh,52px);height:clamp(34px,6vh,52px);border-radius:50%;border:1px solid rgb(255 255 255/.12);background:rgb(255 255 255/.06);color:var(--mut);cursor:pointer;display:grid;place-items:center}
+.mu-ctl{display:flex;flex-direction:column;gap:7px;align-items:center}
+.mu-btn{width:clamp(32px,5.4vh,46px);height:clamp(32px,5.4vh,46px);border-radius:50%;border:1px solid rgb(255 255 255/.12);background:rgb(255 255 255/.06);color:var(--mut);cursor:pointer;display:grid;place-items:center}
 .mu-btn:active{transform:scale(.9)}
-.mu-btn svg{width:clamp(14px,2.4vh,20px);height:clamp(14px,2.4vh,20px)}
-.mu-btn.play{width:clamp(42px,7.4vh,62px);height:clamp(42px,7.4vh,62px);background:var(--magenta);border-color:var(--magenta);color:#0a0f1c}
-.mu-btn.play svg{width:clamp(18px,3.2vh,26px);height:clamp(18px,3.2vh,26px)}
-
-.grid{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(86px,9vw,140px),1fr));grid-auto-rows:clamp(96px,17vh,168px);gap:clamp(7px,1vw,14px)}
-@media(min-width:1000px){.grid{grid-template-columns:repeat(9,minmax(0,1fr))}}
-.tile{background:rgb(255 255 255/.045);border:1px solid rgb(255 255 255/.09);border-radius:18px;padding:clamp(7px,1.4vh,16px) clamp(4px,.6vw,9px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1.1vh,12px);cursor:pointer;color:var(--ink);min-height:0}
+.mu-btn svg{width:clamp(13px,2.2vh,18px);height:clamp(13px,2.2vh,18px)}
+.mu-btn.play{width:clamp(40px,6.8vh,58px);height:clamp(40px,6.8vh,58px);background:var(--magenta);border-color:var(--magenta);color:#0a0f1c}
+.mu-btn.play svg{width:clamp(17px,3vh,24px);height:clamp(17px,3vh,24px)}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(96px,10vw,160px),1fr));grid-auto-rows:minmax(clamp(110px,18vh,190px),1fr);gap:clamp(8px,1vw,14px)}
+.tile{background:rgb(255 255 255/.045);border:1px solid rgb(255 255 255/.09);border-radius:18px;padding:clamp(8px,1.4vh,16px) clamp(4px,.6vw,9px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.1vh,12px);cursor:pointer;color:var(--ink);min-height:0}
 .tile:active{transform:scale(.95);border-color:var(--tc)}
-.tile .ti{width:clamp(44px,8vh,70px);height:clamp(44px,8vh,70px);flex:none;border-radius:17px;display:grid;place-items:center;background:var(--tc);box-shadow:0 6px 16px rgb(0 0 0/.35);font-size:clamp(18px,3.2vh,28px);font-weight:800;color:#0a0f1c;overflow:hidden}
+.tile .ti{width:clamp(48px,9vh,80px);height:clamp(48px,9vh,80px);flex:none;border-radius:18px;display:grid;place-items:center;background:var(--tc);box-shadow:0 6px 16px rgb(0 0 0/.35);font-size:clamp(20px,3.6vh,32px);font-weight:800;color:#0a0f1c;overflow:hidden}
 .tile .ti svg{width:56%;height:56%;stroke:#0a0f1c}
 .tile .ti img{width:78%;height:78%;object-fit:contain}
-.tile span{font-size:clamp(11px,2vh,15px);font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-
-.dock{flex:none;border-top:1px solid var(--line);padding-top:clamp(5px,.8vh,11px);display:flex;gap:clamp(6px,.9vw,12px);align-items:center;flex-wrap:wrap}
+.tile span{font-size:clamp(12px,2.2vh,16px);font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dock{flex:none;border-top:1px solid var(--line);padding-top:clamp(5px,.8vh,10px);display:flex;gap:clamp(6px,.9vw,12px);align-items:center;flex-wrap:wrap}
 .dock .group{display:flex;align-items:center;gap:8px;flex:1;min-width:120px}
 .dock svg{width:19px;height:19px;stroke:var(--mut);flex:none}
 .dock input[type=range]{-webkit-appearance:none;flex:1;height:6px;border-radius:4px;background:linear-gradient(90deg,var(--acc) var(--fill,50%),#22304d var(--fill,50%));cursor:pointer}
@@ -153,15 +148,11 @@ body.night .nav-arrow{background:rgb(255 160 60/.14);border-color:rgb(255 160 60
 .dock-btn svg{width:21px;height:21px;stroke:currentColor}
 .dock-btn.home{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0a0f1c;border:none}
 .dock-btn.home svg{stroke:#0a0f1c}
-
-body.compact .ck-big{font-size:clamp(24px,5.2vh,38px)}
+body.compact .ck-big{font-size:clamp(22px,5vh,36px)}
 body.compact .nav-idle p{display:none}
-body.compact .grid{grid-auto-rows:clamp(84px,14vh,124px)}
-body.compact .tile .ti{width:clamp(38px,6.6vh,54px);height:clamp(38px,6.6vh,54px)}
-body.stacked .mid{grid-template-columns:1fr;overflow-y:auto}
+body.stacked .mid{grid-template-columns:1fr;height:auto;overflow-y:auto}
 body.stacked .card{min-height:clamp(130px,22vh,220px)}
 body.tiny .ck-date,body.tiny .ck-loc,body.tiny .nav-meta{display:none}
-
 .overlay{position:fixed;inset:0;background:rgb(4 6 11/.97);z-index:100;display:none;overflow-y:auto;padding:22px 16px}
 body.night .overlay{background:rgb(10 6 3/.97)}
 .overlay.on{display:block}
@@ -301,7 +292,7 @@ body.night .overlay{background:rgb(10 6 3/.97)}
     <div class="card mu-card live" id="muCard">
       <div class="chead"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="lbl" id="muHead">Сейчас играет</span>
         <div class="src">
-          <button data-src="music" class="on">Музыка</button>
+          <button data-src="music">Музыка</button>
           <button data-src="radio">Радио</button>
           <button data-src="bt">Bluetooth</button>
         </div>
@@ -314,11 +305,11 @@ body.night .overlay{background:rgb(10 6 3/.97)}
           <div class="mu-times"><span id="muCur">0:00</span><span id="muDur">0:00</span></div>
           <div class="mu-prog"><i id="muProg"></i></div>
           <div class="mu-live"><i></i><span id="muLiveTxt">ПРЯМОЙ ЭФИР</span></div>
-          <div class="mu-ctl">
-            <button class="mu-btn" id="muPrev"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="19 20 9 12 19 4"/><rect x="5" y="5" width="2" height="14"/></svg></button>
-            <button class="mu-btn play" id="muPlay"><span id="muPlayIco"></span></button>
-            <button class="mu-btn" id="muNext"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 4 15 12 5 20"/><rect x="17" y="5" width="2" height="14"/></svg></button>
-          </div>
+        </div>
+        <div class="mu-ctl">
+          <button class="mu-btn" id="muPrev"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="19 20 9 12 19 4"/><rect x="5" y="5" width="2" height="14"/></svg></button>
+          <button class="mu-btn play" id="muPlay"><span id="muPlayIco"></span></button>
+          <button class="mu-btn" id="muNext"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 4 15 12 5 20"/><rect x="17" y="5" width="2" height="14"/></svg></button>
         </div>
       </div>
     </div>
@@ -330,7 +321,6 @@ body.night .overlay{background:rgb(10 6 3/.97)}
     <div class="group"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><input type="range" id="volR" min="0" max="100" value="65"><span class="val" id="volV">65%</span></div>
     <div class="group"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><input type="range" id="brR" min="20" max="100" value="80"><span class="val" id="brV">80%</span></div>
     <button class="dock-btn" id="muteB"><span id="muteIco"></span></button>
-    <button class="dock-btn" data-k="phone" title="Телефон"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg></button>
     <button class="dock-btn home" id="homeB" title="Штатный лаунчер Teyes на 60 секунд"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg></button>
   </div>
 </div>
@@ -340,7 +330,7 @@ body.night .overlay{background:rgb(10 6 3/.97)}
 
   <div class="scard"><h2>Звук · радио не замолкает</h2>
     <div class="srow"><label>Возвращать звук, если он пропал</label><button class="sw" id="swResume" role="switch" aria-checked="true"><span class="knob"></span></button></div>
-    <div class="hint">Панель не забирает аудифокус: клики и приветствие идут как системные звуки и смешиваются с радио. Если радио или антирадар оборвали звук — панель вернёт воспроизведение после переключения на неё или после голосового предупреждения.</div>
+    <div class="hint">Панель не забирает аудифокус. Если антирадар или навигатор оборвали звук — панель вернёт воспроизведение, когда ты вернёшься на неё или предупреждение закончится.</div>
     <div class="srow"><label>Звуки нажатий</label><button class="sw" id="swSound" role="switch" aria-checked="true"><span class="knob"></span></button></div>
     <div class="srow"><button class="big-btn ghost" id="resumeNow" style="margin:0">Вернуть звук сейчас</button></div>
   </div>
@@ -348,7 +338,6 @@ body.night .overlay{background:rgb(10 6 3/.97)}
   <div class="scard"><h2>Антирадар</h2>
     <div class="srow"><label>Баннер предупреждения</label><button class="sw" id="swRadar" role="switch" aria-checked="true"><span class="knob"></span></button></div>
     <div class="srow"><label>Свой сигнал панели</label><button class="sw" id="swRadarSnd" role="switch" aria-checked="true"><span class="knob"></span></button></div>
-    <div class="hint">Читаем уведомление антирадара (Стрелка и подобные): дистанция, ограничение и тип появляются крупно сверху. Сигнал панели — короткий системный бип, он не глушит радио.</div>
     <div class="srow"><button class="big-btn ghost" id="radarTest" style="margin:0">Проверить баннер</button></div>
   </div>
 
@@ -358,25 +347,25 @@ body.night .overlay{background:rgb(10 6 3/.97)}
     <div class="srow"><label>Тёплый фильтр</label><input type="range" id="warmR" min="0" max="90" value="55"><span class="val" id="warmV">55%</span></div>
     <div class="srow"><label>Затемнение панели</label><input type="range" id="scrimR" min="0" max="70" value="58"><span class="val" id="scrimV">58%</span></div>
     <div class="srow"><label>Ночная яркость экрана</label><input type="range" id="dimR" min="0" max="60" value="0"><span class="val" id="dimV">выкл</span></div>
-    <div class="hint" id="sunHint">Авто включается по закату от GPS. Ночная яркость экрана требует разрешения и возвращается утром.</div>
+    <div class="hint" id="sunHint">Авто включается по закату от GPS.</div>
   </div>
 
   <div class="scard"><h2>Запуск и возврат</h2>
     <div class="srow"><label>TEYES FLOW — основной лаунчер</label><span class="pbtn ghost" id="homeState">штатный</span><button class="pbtn" data-req="homesettings">Выбрать</button></div>
-    <div class="hint">Рекомендую включить: закрыл любое приложение (квадрат → смахнул) — сразу возвращаешься сюда, аппаратная кнопка «домой» тоже ведёт сюда. Кнопка «Домой» внизу панели открывает штатный Teyes на 60 секунд. Отключается там же, в любой момент.</div>
-    <div class="srow"><label>Открывать при старте магнитолы (если не основной)</label><button class="sw" id="swBoot" role="switch" aria-checked="false"><span class="knob"></span></button></div>
-    <div class="srow"><label>Возвращаться на панель после закрытия приложения</label><button class="sw" id="swReturnHome" role="switch" aria-checked="true"><span class="knob"></span></button></div>
+    <div class="hint">Рекомендуется: закрыл приложение — сразу возвращаешься сюда. Спец. возможности не нужны, когда панель стоит лаунчером.</div>
+    <div class="srow"><label>Открывать при старте (если не лаунчер)</label><button class="sw" id="swBoot" role="switch" aria-checked="false"><span class="knob"></span></button></div>
+    <div class="srow"><label>Возвращаться после закрытия приложения</label><button class="sw" id="swReturnHome" role="switch" aria-checked="true"><span class="knob"></span></button></div>
     <div class="srow"><label>Собирать данные в фоне</label><button class="sw" id="swAuto" role="switch" aria-checked="true"><span class="knob"></span></button></div>
     <div class="srow"><label>После автозапуска приложений вернуться сюда</label><button class="sw" id="swReturn" role="switch" aria-checked="true"><span class="knob"></span></button></div>
     <div class="srow"><button class="big-btn ghost" id="batteryBtn" style="margin:0">Отключить оптимизацию батареи</button></div>
   </div>
 
   <div class="scard"><h2>Разрешения</h2>
-    <div class="prow"><span class="pdot" id="dOverlay"></span><div class="pn"><b>Поверх других приложений</b><span>автозапуск и возврат на панель</span></div><button class="pbtn" data-req="overlay">Открыть</button></div>
+    <div class="prow"><span class="pdot" id="dOverlay"></span><div class="pn"><b>Поверх других приложений</b><span>автозапуск и возврат</span></div><button class="pbtn" data-req="overlay">Открыть</button></div>
     <div class="prow"><span class="pdot" id="dNotif"></span><div class="pn"><b>Доступ к уведомлениям</b><span>навигация, плеер, антирадар, вызовы</span></div><button class="pbtn" data-req="notif">Открыть</button></div>
-    <div class="prow"><span class="pdot" id="dAcc"></span><div class="pn"><b>Спец. возможности · TEYES FLOW</b><span>возврат, если не ставил основным лаунчером</span></div><button class="pbtn" data-req="accessibility">Открыть</button></div>
-    <div class="prow"><span class="pdot" id="dStorage"></span><div class="pn"><b>Память устройства</b><span>обои и аудио-приветствие</span></div><button class="pbtn" data-req="storage">Открыть</button></div>
-    <div class="prow"><span class="pdot" id="dLoc"></span><div class="pn"><b>Местоположение</b><span>скорость и закат для ночного режима</span></div><button class="pbtn" data-req="location">Открыть</button></div>
+    <div class="prow"><span class="pdot" id="dAcc"></span><div class="pn"><b>Спец. возможности</b><span>не нужны, если панель — лаунчер; прошивка может сбрасывать</span></div><button class="pbtn" data-req="accessibility">Открыть</button></div>
+    <div class="prow"><span class="pdot" id="dStorage"></span><div class="pn"><b>Память устройства</b><span>обои и приветствие; если есть — откроются настройки приложения</span></div><button class="pbtn" data-req="storage">Открыть</button></div>
+    <div class="prow"><span class="pdot" id="dLoc"></span><div class="pn"><b>Местоположение</b><span>если есть — откроются настройки GPS</span></div><button class="pbtn" data-req="location">Открыть</button></div>
     <div class="prow"><span class="pdot" id="dWrite"></span><div class="pn"><b>Изменение системных настроек</b><span>яркость</span></div><button class="pbtn" data-req="write">Открыть</button></div>
     <div class="prow"><span class="pdot ok"></span><div class="pn"><b>Автозапуск в настройках магнитолы</b><span>белый список Teyes</span></div><button class="pbtn" data-req="autostart">Открыть</button></div>
   </div>
@@ -412,7 +401,7 @@ body.night .overlay{background:rgb(10 6 3/.97)}
   </div>
 
   <div class="scard"><h2>Безопасность</h2>
-    <div class="safe"><span>Без root</span><span>Лаунчер обратим</span><span>Не забирает аудифокус</span><span>Удаляется как приложение</span><span id="devTag">SPRO Plus</span></div>
+    <div class="safe"><span>Без root</span><span>Лаунчер обратим</span><span>Не забирает аудифокус</span><span id="devTag">SPRO Plus</span></div>
     <button class="big-btn" id="resetBtn" style="margin-top:12px">Сброс настроек</button>
     <button class="big-btn danger" id="uninstallBtn">Страница приложения (удалить)</button>
   </div>
@@ -421,7 +410,7 @@ body.night .overlay{background:rgb(10 6 3/.97)}
 <div class="overlay" id="picker">
   <button class="close-x" id="closePicker"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
   <div class="scard"><h2 id="pickerTitle">Приложения</h2>
-    <input class="txt" id="pickerSearch" placeholder="поиск: радио, антирадар, погода…">
+    <input class="txt" id="pickerSearch" placeholder="поиск: радио, антирадар, bluetooth…">
     <div class="plist" id="pickerList"></div>
   </div>
 </div>
@@ -430,7 +419,7 @@ body.night .overlay{background:rgb(10 6 3/.97)}
   <button class="close-x" id="closeBrowser"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
   <div class="scard"><h2 id="browserTitle">Выбери файл</h2>
     <div class="crumbs" id="roots"></div>
-    <div class="crumbs"><button id="upBtn">↑ Вверх</button><span class="path" id="curPath"></span></div>
+    <div class="crumbs"><button id="upBtn">↑ Вверх</button><button id="permBtn" class="hide">Разрешить доступ к памяти</button><span class="path" id="curPath"></span></div>
     <div class="plist" id="fileList"></div>
   </div>
 </div>
@@ -462,7 +451,7 @@ const ICO={
   flag:'<path d="M4 22V4"/><path d="M4 4h13l-2.5 4L17 12H4"/>',
   note:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   radio:'<circle cx="12" cy="12" r="2"/><path d="M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M19.1 4.9a10 10 0 0 1 0 14.2"/>',
-  phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/>',
+  bt:'<path d="M6.5 6.5 17.5 17.5 12 23V1l5.5 5.5L6.5 17.5"/>',
   folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/>'
 };
@@ -471,24 +460,22 @@ const TILES={
   nav:{l:'Навигатор',c:'#2dd4ff',ic:'<polygon points="3 11 22 2 13 21 11 13 3 11"/>'},
   music:{l:'Музыка',c:'#ff4fd8',ic:ICO.note},
   radio:{l:'Радио',c:'#ffb020',ic:ICO.radio},
-  phone:{l:'Телефон',c:'#3ddc84',ic:ICO.phone},
-  bt:{l:'Bluetooth',c:'#4f7cff',ic:'<path d="M6.5 6.5 17.5 17.5 12 23V1l5.5 5.5L6.5 17.5"/>'},
+  bt:{l:'Bluetooth',c:'#4f7cff',ic:ICO.bt},
   radar:{l:'Антирадар',c:'#ff4d5e',ic:ICO.radar},
   video:{l:'Видео',c:'#ff7a4d',ic:'<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>'},
-  weather:{l:'Погода',c:'#8fa0bf',ic:'<path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 1.5A4 4 0 0 0 6.5 19z"/>'},
   settings:{l:'Магнитола',c:'#5b6b8c',ic:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>'}
 };
-const SRC_KEYS=[['nav','Навигатор'],['music','Музыка'],['radio','Радио'],['bt','Bluetooth'],['radar','Антирадар'],['video','Видео'],['weather','Погода'],['settings','Магнитола']];
+const SRC_KEYS=[['nav','Навигатор'],['music','Музыка'],['radio','Радио'],['btmusic','BT-музыка'],['radar','Антирадар'],['video','Видео'],['settings','Магнитола']];
 const SRC_LABEL={music:'Музыка',radio:'Радио FM',bt:'Bluetooth аудио',phone:'Телефон',idle:'Ничего не играет'};
-const DEFAULT_SHORTCUTS=['nav','music','radio','phone','bt','radar','video','weather','settings'];
-const DEF={sound:true,accent:'amber',autostart:true,launchOnBoot:false,returnHome:true,autoReturn:true,greet:true,source:'music',
+const DEFAULT_SHORTCUTS=['nav','music','radio','bt','radar','video','settings'];
+const DEF={sound:true,accent:'amber',autostart:true,launchOnBoot:false,returnHome:true,autoReturn:true,greet:true,
   radarBanner:true,radarSound:true,resumeAudio:true,nightMode:'auto',nightWarm:55,nightScrim:58,nightDim:0,
-  pkg:{nav:'ru.yandex.yandexnavi',music:'',radio:'',bt:'',radar:'',video:'',weather:'',settings:''},
+  pkg:{nav:'ru.yandex.yandexnavi',music:'',radio:'',bt:'',btmusic:'',radar:'',video:'',settings:''},
   shortcuts:DEFAULT_SHORTCUTS.slice(),autoApps:[]};
 let CFG=JSON.parse(JSON.stringify(DEF));
 let MED={playing:false,pos:0,dur:0,ts:0,title:'',artist:'',art:'',source:'idle',live:true};
 let NIGHT=false, volDrag=false, brDrag=false, APPS=[], APP_MAP={}, pickerMode='tile', pickerKey='', ORDER_MAP={};
-let FB={kind:'image',path:'',parent:'',roots:[]};
+let FB={kind:'image',path:'',parent:'',roots:[],storage:false};
 let radarShown=0, radarTest=0;
 
 const click=()=>{ if(CFG.sound&&B) B.tick(); };
@@ -507,8 +494,9 @@ function loadCfg(){
   try{ if(B) CFG=Object.assign(CFG,JSON.parse(B.getConfig())); }catch(e){}
   CFG.pkg=Object.assign({},DEF.pkg,CFG.pkg||{});
   if(!Array.isArray(CFG.shortcuts)||!CFG.shortcuts.length) CFG.shortcuts=DEFAULT_SHORTCUTS.slice();
+  CFG.shortcuts=CFG.shortcuts.filter(x=>typeof x==='string'? (x!=='phone'&&x!=='weather') : true);
   if(!Array.isArray(CFG.autoApps)) CFG.autoApps=[];
-  if(!CFG.shortcuts.some(e=>typeof e==='string'?e==='radar':/radar|antiradar|strelka/i.test(e.pkg||''))) CFG.shortcuts.splice(Math.min(5,CFG.shortcuts.length),0,'radar');
+  if(!CFG.shortcuts.some(e=>typeof e==='string'?e==='radar':/radar|antiradar|strelka/i.test(e.pkg||''))) CFG.shortcuts.splice(Math.min(4,CFG.shortcuts.length),0,'radar');
   renderCfg();
 }
 function pushCfg(){ if(B) B.setConfig(JSON.stringify(CFG)); }
@@ -629,13 +617,13 @@ function renderMedia(){
   $('muLiveTxt').textContent = s==='phone'?'РАЗГОВОР':(s==='radio'?'ПРЯМОЙ ЭФИР · FM':(s==='bt'?'ПОТОК С ТЕЛЕФОНА':'ЖИВОЙ ИСТОЧНИК'));
   $('muTitle').textContent=MED.title||SRC_LABEL[s]||'Ничего не играет';
   $('muArtist').textContent=MED.artist||(MED.playing?'воспроизведение':'пауза');
-  $('muPlayIco').innerHTML=svg(MED.playing?'pause':'play',24);
+  $('muPlayIco').innerHTML=svg(MED.playing?'pause':'play',22);
   $('muDur').textContent=fmtT(MED.dur);
   const cover=$('muCover');
   if(MED.art){ cover.style.backgroundImage='url(data:image/jpeg;base64,'+MED.art+')'; cover.innerHTML=''; }
   else{
     cover.style.backgroundImage='linear-gradient(135deg,'+(s==='radio'?'#ffb020,#ff4d5e':(s==='bt'?'#4f7cff,#2dd4ff':(s==='phone'?'#3ddc84,#2dd4ff':'#ff4fd8,#2dd4ff')))+')';
-    cover.innerHTML=svg(s==='radio'?'radio':(s==='phone'?'phone':'note'),40);
+    cover.innerHTML=svg(s==='radio'?'radio':(s==='bt'?'bt':'note'),36);
   }
 }
 function showRadar(r){
@@ -677,7 +665,7 @@ window.TeyesFlow={
     if(typeof d.night==='boolean'&&d.night!==NIGHT){ NIGHT=d.night; applyNight(); soft(); }
     if(d.sunrise&&d.sunset){
       const f=x=>{const h=Math.floor(x),m=Math.round((x-h)*60);return pad(h)+':'+pad(m);};
-      $('sunHint').textContent='Восход '+f(parseFloat(d.sunrise))+' · закат '+f(parseFloat(d.sunset))+' · сейчас '+(NIGHT?'ночь':'день')+'. Ночная яркость экрана требует разрешения и возвращается утром.';
+      $('sunHint').textContent='Восход '+f(parseFloat(d.sunrise))+' · закат '+f(parseFloat(d.sunset))+' · сейчас '+(NIGHT?'ночь':'день')+'.';
     }
     if(d.radar) showRadar(d.radar);
     if(d.call){
@@ -692,7 +680,7 @@ window.TeyesFlow={
         let k='straight';
         if(t.includes('направо'))k='right';else if(t.includes('налево'))k='left';
         else if(t.includes('круг')||t.includes('кольц'))k='round';else if(t.includes('прибыл'))k='flag';
-        $('navArrow').innerHTML=svg(k,44);
+        $('navArrow').innerHTML=svg(k,40);
         $('navDist').textContent=d.nav.title||'—';
         $('navSt').textContent=d.nav.text||'Маршрут';
         const dist=parseInt(d.nav.title)||0;
@@ -705,7 +693,7 @@ window.TeyesFlow={
       MED.title=m.title||'';MED.artist=m.artist||'';MED.art=m.art||'';
       MED.playing=!!m.playing;MED.pos=m.pos||0;MED.dur=m.dur||0;MED.ts=performance.now();
       MED.source=m.source||d.source||'idle';MED.live=!!m.live;
-      setSource(MED.source==='phone'?'bt':MED.source);
+      setSource(MED.source);
       renderMedia();
     }
     if(typeof d.vol==='number'&&!volDrag){$('volR').value=d.vol;$('volV').textContent=d.vol+'%';setFill($('volR'));}
@@ -717,23 +705,19 @@ window.TeyesFlow={
 $('openSetup').addEventListener('click',()=>{click();$('setup').classList.add('on');renderSrcRows();});
 $('closeSetup').addEventListener('click',()=>{click();$('setup').classList.remove('on');});
 $('homeB').addEventListener('click',()=>{click();if(B)B.goHome();});
-$('callOpen').addEventListener('click',()=>{click();if(B)B.launchApp('phone');});
+$('callOpen').addEventListener('click',()=>{click();if(B)B.launchApp('bt');});
 $('rX').addEventListener('click',()=>{click();radarTest=0;$('radar').classList.remove('on');radarShown=0;if(B)B.dismissRadar();});
 $('sndB').addEventListener('click',()=>{CFG.sound=!CFG.sound;renderCfg();pushCfg();click();});
 $('radarB').addEventListener('click',()=>{CFG.radarSound=!CFG.radarSound;renderCfg();pushCfg();click();});
-$('nightB').addEventListener('click',()=>{
-  CFG.nightMode = NIGHT?'day':'night';
-  NIGHT = CFG.nightMode==='night';
-  renderCfg();pushCfg();soft();
-});
+$('nightB').addEventListener('click',()=>{CFG.nightMode=NIGHT?'day':'night';NIGHT=CFG.nightMode==='night';renderCfg();pushCfg();soft();});
 $('muPlay').addEventListener('click',()=>{click();if(B)B.media('playpause');else{MED.playing=!MED.playing;renderMedia();}});
 $('muNext').addEventListener('click',()=>{click();if(B)B.media('next');});
 $('muPrev').addEventListener('click',()=>{click();if(B)B.media('prev');});
 $('muteB').addEventListener('click',()=>{click();if(B)B.toggleMute();});
 document.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{click();if(B)B.launchApp(b.dataset.k);}));
 document.querySelectorAll('.src button').forEach(b=>b.addEventListener('click',()=>{
-  click(); const s=b.dataset.src; setSource(s);
-  if(B){ if(s==='bt'&&CFG.pkg.bt) B.launchPackage(CFG.pkg.bt); else B.launchApp(s); }
+  click(); const s=b.dataset.src;
+  if(B){ if(s==='bt') B.launchApp('bt'); else B.launchApp(s); }
 }));
 document.querySelectorAll('[data-req]').forEach(b=>b.addEventListener('click',()=>{
   if(!B)return;
@@ -742,10 +726,7 @@ document.querySelectorAll('[data-req]').forEach(b=>b.addEventListener('click',()
 }));
 $('batteryBtn').addEventListener('click',()=>{if(B)B.openBattery();});
 $('resumeNow').addEventListener('click',()=>{click();if(B)B.armResume();});
-$('radarTest').addEventListener('click',()=>{
-  click(); radarTest=Date.now()+6000;
-  showRadar({active:true,dist:400,limit:60,type:'КАМЕРА',text:'Тест · Стрелка',stamp:Date.now()});
-});
+$('radarTest').addEventListener('click',()=>{click();radarTest=Date.now()+6000;showRadar({active:true,dist:400,limit:60,type:'КАМЕРА',text:'Тест · Стрелка',stamp:Date.now()});});
 $('volR').addEventListener('input',e=>{volDrag=true;$('volV').textContent=e.target.value+'%';setFill(e.target);if(B)B.setVolume(+e.target.value);});
 $('volR').addEventListener('change',()=>{volDrag=false;});
 $('brR').addEventListener('input',e=>{brDrag=true;$('brV').textContent=e.target.value+'%';setFill(e.target);if(B)B.setBrightness(+e.target.value);});
@@ -768,15 +749,13 @@ document.querySelectorAll('#nightSeg button').forEach(b=>b.addEventListener('cli
   });
 });
 $('refreshApps').addEventListener('click',()=>{if(B)B.refreshApps();APPS=[];APP_MAP={};click();});
-$('resetBtn').addEventListener('click',()=>{
-  CFG=JSON.parse(JSON.stringify(DEF));
-  pushCfg();renderCfg();renderGrid();applyBg('');if(B)B.clearBackground();click();
-});
+$('resetBtn').addEventListener('click',()=>{CFG=JSON.parse(JSON.stringify(DEF));pushCfg();renderCfg();renderGrid();applyBg('');if(B)B.clearBackground();click();});
 $('uninstallBtn').addEventListener('click',()=>{if(B)B.openAppInfo();});
 $('bgPick').addEventListener('click',()=>openBrowser('image'));
 $('bgClear').addEventListener('click',()=>{click();applyBg('');if(B)B.clearBackground();});
 $('greetPick').addEventListener('click',()=>openBrowser('audio'));
 $('greetClear').addEventListener('click',()=>{click();if(B)B.clearGreeting();});
+$('permBtn').addEventListener('click',()=>{click();if(B)B.requestStorage();setTimeout(()=>renderBrowser(),1200);});
 
 function loadApps(){
   if(APPS.length) return;
@@ -827,10 +806,11 @@ function openBrowser(kind){
   renderBrowser(); $('browser').classList.add('on');
 }
 function renderBrowser(){
-  let d={entries:[],parent:''};
+  let d={entries:[],parent:'',storage:true};
   try{ d=JSON.parse(B.listDir(FB.path,FB.kind)); }catch(e){}
-  FB.parent=d.parent||'';
+  FB.parent=d.parent||''; FB.storage=!!d.storage;
   $('curPath').textContent=d.path||FB.path;
+  $('permBtn').classList.toggle('hide', FB.storage);
   const l=$('fileList'); l.innerHTML='';
   (d.entries||[]).forEach(f=>{
     const b=document.createElement('button');
@@ -843,7 +823,7 @@ function renderBrowser(){
     });
     l.appendChild(b);
   });
-  if(!(d.entries||[]).length) l.innerHTML='<div class="hint">Пусто или нет доступа. Разреши «Память устройства» и выбери накопитель сверху.</div>';
+  if(!(d.entries||[]).length) l.innerHTML='<div class="hint">'+(FB.storage?'Пусто. Выбери другой накопитель сверху.':'Нет доступа к памяти. Нажми «Разрешить доступ к памяти» выше, затем обнови список.')+'</div>';
 }
 $('upBtn').addEventListener('click',()=>{if(FB.parent){FB.path=FB.parent;renderBrowser();click();}});
 $('closeBrowser').addEventListener('click',()=>{click();$('browser').classList.remove('on');});
@@ -910,9 +890,9 @@ function loop(now){
   }
   requestAnimationFrame(loop);
 }
-$('muPlayIco').innerHTML=svg('play',24);
+$('muPlayIco').innerHTML=svg('play',22);
 $('muteIco').innerHTML=svg('vol',20);
-$('navArrow').innerHTML=svg('straight',44);
+$('navArrow').innerHTML=svg('straight',40);
 setFill($('volR'));setFill($('brR'));
 loadCfg();loadApps();renderGrid();renderMedia();applyNight();requestAnimationFrame(loop);
 sortableRows($('orderList'),$('setup'),applyOrder);
@@ -922,6 +902,7 @@ if(B){
   TeyesFlow.status(JSON.parse(B.permStatus()));
   setInterval(()=>TeyesFlow.status(JSON.parse(B.permStatus())),3000);
   const bg=B.getBackground(); if(bg) applyBg(bg);
+  B.ready();
   if(!window.__autoDone){
     window.__autoDone=true;
     CFG.autoApps.forEach((a,i)=>setTimeout(()=>{
@@ -933,7 +914,7 @@ if(B){
   let sp=42, t=0;
   setInterval(()=>{
     sp=clamp(sp+(Math.random()*8-4),0,120); t++;
-    TeyesFlow.push({speed:Math.round(sp),gps:true,night:(t%40)>20,sunrise:'06.40',sunset:'20.10',
+    TeyesFlow.push({speed:Math.round(sp),gps:true,bt:false,night:(t%40)>20,sunrise:'06.40',sunset:'20.10',
       call:{active:false},
       radar:(t%18<6)?{active:true,dist:400-(t%6)*60,limit:60,type:'КАМЕРА',text:'Стрелка · контроль скорости',stamp:Math.floor(t/18)}:{active:false},
       nav:{active:true,title:'300 м',text:'Направо · Комсомольская улица'},
