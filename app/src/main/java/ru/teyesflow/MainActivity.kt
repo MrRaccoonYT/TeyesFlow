@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.SoundPool
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -27,6 +28,8 @@ class MainActivity : Activity() {
     private var greetPlayer: MediaPlayer? = null
     private var pool: SoundPool? = null
     private val sounds = HashMap<String, Int>()
+
+    fun isLoaded(): Boolean = loaded
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,7 +58,7 @@ class MainActivity : Activity() {
             override fun onPageFinished(v: WebView, u: String) {
                 loaded = true
                 pushStatus()
-                Hub.main.postDelayed({ Hub.service?.push() }, 200)
+                Hub.main.postDelayed({ Hub.service?.forcePush() }, 150)
                 if (!greetPlayed) { greetPlayed = true; Hub.main.postDelayed({ playGreet() }, 500) }
             }
         }
@@ -122,12 +125,9 @@ class MainActivity : Activity() {
         try {
             greetPlayer?.release()
             val mp = MediaPlayer()
-            mp.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build()
-            )
+            mp.setAudioAttributes(AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
             val f = File(filesDir, "greet.mp3")
             if (f.exists()) mp.setDataSource(f.path)
             else {
@@ -142,7 +142,7 @@ class MainActivity : Activity() {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        pushStatus(); Hub.service?.push(); Hub.service?.armResume(2500)
+        pushStatus(); Hub.service?.forcePush(); Hub.service?.armResume(2500)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -180,13 +180,10 @@ class MainActivity : Activity() {
     }
 
     fun launchApp(key: String) {
-        val custom = Config.obj(this).optJSONObject("pkg")?.optString(key, "") ?: ""
+        val cfg = Config.obj(this)
+        val custom = cfg.optJSONObject("pkg")?.optString(key, "") ?: ""
         if (custom.isNotBlank() && tryStart(custom)) return
         when (key) {
-            "phone" -> {
-                try { startActivity(Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
-                Hub.service?.onAppLaunched("com.android.dialer"); return
-            }
             "home" -> { goStock(); return }
             "settings" -> {
                 if (listOf("com.teyes.settings", "com.teyes.carsettings", "com.teyes.factorysettings").any { tryStart(it) }) return
@@ -194,7 +191,9 @@ class MainActivity : Activity() {
                 return
             }
             "bt" -> {
-                if (listOf("com.teyes.bluetooth", "com.teyes.bt", "com.teyes.btphone").any { tryStart(it) }) return
+                val btMusic = cfg.optJSONObject("pkg")?.optString("btmusic", "") ?: ""
+                if (btMusic.isNotBlank() && tryStart(btMusic)) return
+                if (listOf("com.teyes.btmusic", "com.teyes.bluetooth", "com.teyes.bt", "com.teyes.btphone").any { tryStart(it) }) return
                 try { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
                 return
             }
@@ -205,7 +204,6 @@ class MainActivity : Activity() {
             "radio" -> listOf("com.teyes.radio", "com.teyes.fmradio", "com.android.fmradio", "com.pcradio", "ru.pcradio", "com.teyes.tuner")
             "radar" -> listOf("com.strelka", "ru.strelka", "com.antiradar", "ru.antiradar", "com.speedcam", "ru.speedcam", "com.hudspeed")
             "video" -> listOf("com.teyes.video", "com.mxtech.videoplayer.ad", "org.videolan.vlc", "com.android.gallery3d")
-            "weather" -> listOf("ru.yandex.weatherplugin", "com.teyes.weather", "com.gismeteo.client")
             else -> emptyList()
         }
         if (cands.any { tryStart(it) }) return
@@ -247,6 +245,35 @@ class MainActivity : Activity() {
         } catch (e: Exception) { }
     }
 
+    fun hasStorage(): Boolean =
+        if (Build.VERSION.SDK_INT >= 33)
+            checkSelfPermission(android.Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED
+        else if (Build.VERSION.SDK_INT >= 30)
+            android.os.Environment.isExternalStorageManager()
+        else checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+
+    fun requestStorageSmart() {
+        if (hasStorage()) {
+            try { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
+            return
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            try { startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
+        } else {
+            requestPermissions(arrayOf(android.Manifest.permission.READ_EXTERNAL_STORAGE), 8)
+        }
+    }
+
+    fun requestLocationSmart() {
+        if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            try { startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
+        } else {
+            val p = mutableListOf(android.Manifest.permission.ACCESS_FINE_LOCATION)
+            if (Build.VERSION.SDK_INT >= 33) p.add(android.Manifest.permission.POST_NOTIFICATIONS)
+            requestPermissions(p.toTypedArray(), 7)
+        }
+    }
+
     fun statusJson(): JSONObject {
         val o = JSONObject()
         o.put("overlay", Settings.canDrawOverlays(this))
@@ -256,10 +283,7 @@ class MainActivity : Activity() {
         val accFlat = packageName + "/" + FlowAccessibilityService::class.java.name
         val acc = Settings.Secure.getString(contentResolver, "enabled_accessibility_services") ?: ""
         o.put("accessibility", acc.contains(accFlat) || FlowAccessibilityService.connected)
-        val storage = if (Build.VERSION.SDK_INT >= 33)
-            checkSelfPermission(android.Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED
-        else checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
-        o.put("storage", storage)
+        o.put("storage", hasStorage())
         o.put("location", checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
         o.put("write", Settings.System.canWrite(this))
         o.put("serviceRunning", Hub.service != null)
@@ -275,7 +299,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         pushStatus()
-        Hub.service?.push()
+        Hub.service?.forcePush()
         Hub.service?.onTopPackage(packageName)
         Hub.service?.armResume(2600)
         window.decorView.systemUiVisibility = (
