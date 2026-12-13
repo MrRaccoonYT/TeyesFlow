@@ -5,7 +5,9 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.media.SoundPool
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -22,6 +24,8 @@ class MainActivity : Activity() {
     private var loaded = false
     private var greetPlayed = false
     private var greetPlayer: MediaPlayer? = null
+    private var pool: SoundPool? = null
+    private val sounds = HashMap<String, Int>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,12 +40,11 @@ class MainActivity : Activity() {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.allowFileAccess = true
-        web.settings.mediaPlaybackRequiresUserGesture = false
+        web.settings.mediaPlaybackRequiresUserGesture = true
         web.settings.setSupportZoom(false)
         web.settings.builtInZoomControls = false
         web.settings.displayZoomControls = false
         web.settings.textZoom = 100
-        web.settings.cacheMode = android.webkit.WebSettings.LOAD_DEFAULT
         web.isVerticalScrollBarEnabled = false
         web.isHorizontalScrollBarEnabled = false
         web.overScrollMode = View.OVER_SCROLL_NEVER
@@ -59,12 +62,58 @@ class MainActivity : Activity() {
         Hub.activity = this
         web.loadUrl("file:///android_asset/launcher.html")
         try { startForegroundService(Intent(this, DataService::class.java)) } catch (e: Exception) { }
+        initSounds()
     }
 
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-        pushStatus()
-        Hub.service?.push()
+    private fun initSounds() {
+        try {
+            val attrs = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+            pool = SoundPool.Builder().setMaxStreams(2).setAudioAttributes(attrs).build()
+            sounds["tick"] = pool!!.load(wav(1180.0, 26, 0.20).absolutePath, 1)
+            sounds["soft"] = pool!!.load(wav(720.0, 40, 0.16).absolutePath, 1)
+            sounds["alert"] = pool!!.load(wav(980.0, 130, 0.34).absolutePath, 1)
+            sounds["alert2"] = pool!!.load(wav(1420.0, 150, 0.30).absolutePath, 1)
+        } catch (e: Exception) { }
+    }
+
+    private fun wav(freq: Double, ms: Int, vol: Double): File {
+        val f = File(cacheDir, "t_${freq.toInt()}_${ms}_${(vol * 100).toInt()}.wav")
+        if (f.exists()) return f
+        val sr = 22050
+        val n = sr * ms / 1000
+        val data = ByteArray(44 + n * 2)
+        fun le(v: Int, o: Int) { data[o] = (v and 255).toByte(); data[o + 1] = ((v shr 8) and 255).toByte() }
+        fun le4(v: Int, o: Int) { le(v, o); le(v shr 16, o + 2) }
+        "RIFF".toByteArray().copyInto(data, 0); le4(36 + n * 2, 4)
+        "WAVE".toByteArray().copyInto(data, 8); "fmt ".toByteArray().copyInto(data, 12)
+        le4(16, 16); le(1, 20); le(1, 22); le4(sr, 24); le4(sr * 2, 28); le(2, 32); le(16, 34)
+        "data".toByteArray().copyInto(data, 36); le4(n * 2, 40)
+        for (i in 0 until n) {
+            val attack = Math.min(1.0, i / (sr * 0.004))
+            val release = Math.max(0.0, 1.0 - i.toDouble() / n)
+            val s = (Math.sin(2 * Math.PI * freq * i / sr) * vol * attack * release * 32767).toInt()
+            data[44 + i * 2] = (s and 255).toByte()
+            data[45 + i * 2] = ((s shr 8) and 255).toByte()
+        }
+        f.writeBytes(data)
+        return f
+    }
+
+    fun beep(kind: String) {
+        val p = pool ?: return
+        try {
+            when (kind) {
+                "alert" -> {
+                    p.play(sounds["alert"] ?: 0, 1f, 1f, 1, 0, 1f)
+                    Hub.main.postDelayed({ try { p.play(sounds["alert2"] ?: 0, 1f, 1f, 1, 0, 1f) } catch (e: Exception) {} }, 170)
+                }
+                "soft" -> p.play(sounds["soft"] ?: 0, 1f, 1f, 1, 0, 1f)
+                else -> p.play(sounds["tick"] ?: 0, 1f, 1f, 1, 0, 1f)
+            }
+        } catch (e: Exception) { }
     }
 
     private fun playGreet() {
@@ -72,24 +121,38 @@ class MainActivity : Activity() {
         try {
             greetPlayer?.release()
             val mp = MediaPlayer()
+            mp.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build()
+            )
             val f = File(filesDir, "greet.mp3")
             if (f.exists()) mp.setDataSource(f.path)
             else {
                 val afd = assets.openFd("greet.mp3")
                 mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length); afd.close()
             }
-            mp.setOnCompletionListener { it.release(); greetPlayer = null }
+            mp.setOnCompletionListener { it.release(); greetPlayer = null; Hub.service?.armResume(2500) }
             mp.setOnErrorListener { p, _, _ -> p.release(); greetPlayer = null; true }
             mp.prepare(); mp.start(); greetPlayer = mp
         } catch (e: Exception) { }
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        pushStatus(); Hub.service?.push(); Hub.service?.armResume(2500)
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && Build.VERSION.SDK_INT >= 30) {
-            window.insetsController?.apply {
-                hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
-                systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (hasFocus) {
+            Hub.service?.armResume(2600)
+            if (Build.VERSION.SDK_INT >= 30) {
+                window.insetsController?.apply {
+                    hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+                    systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                }
             }
         }
     }
@@ -108,11 +171,7 @@ class MainActivity : Activity() {
         }
         if (i == null) return false
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-        return try {
-            startActivity(i)
-            Hub.service?.onAppLaunched(pkg)
-            true
-        } catch (e: Exception) { false }
+        return try { startActivity(i); Hub.service?.onAppLaunched(pkg); true } catch (e: Exception) { false }
     }
 
     fun launchPackage(pkg: String) {
@@ -120,14 +179,12 @@ class MainActivity : Activity() {
     }
 
     fun launchApp(key: String) {
-        val cfg = Config.obj(this)
-        val custom = cfg.optJSONObject("pkg")?.optString(key, "") ?: ""
+        val custom = Config.obj(this).optJSONObject("pkg")?.optString(key, "") ?: ""
         if (custom.isNotBlank() && tryStart(custom)) return
         when (key) {
             "phone" -> {
                 try { startActivity(Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
-                Hub.service?.onAppLaunched("com.android.dialer")
-                return
+                Hub.service?.onAppLaunched("com.android.dialer"); return
             }
             "home" -> {
                 Hub.service?.suppressReturn(60000)
@@ -147,8 +204,8 @@ class MainActivity : Activity() {
         }
         val cands = when (key) {
             "nav" -> listOf("ru.yandex.yandexnavi", "ru.yandex.yandexmaps", "ru.dublgis.dgismobile")
-            "music" -> listOf("com.krosbits.musicolet", "com.teyes.music", "com.android.music", "com.maxxt.music", "com.teyes.musicplayer")
-            "radio" -> listOf("com.teyes.radio", "com.teyes.fmradio", "com.android.fmradio", "com.pcradio", "ru.pcradio", "com.maxxt.radio", "com.teyes.tuner")
+            "music" -> listOf("com.krosbits.musicolet", "com.teyes.music", "com.android.music", "com.maxxt.music")
+            "radio" -> listOf("com.teyes.radio", "com.teyes.fmradio", "com.android.fmradio", "com.pcradio", "ru.pcradio", "com.teyes.tuner")
             "radar" -> listOf("com.strelka", "ru.strelka", "com.antiradar", "ru.antiradar", "com.speedcam", "ru.speedcam", "com.hudspeed")
             "video" -> listOf("com.teyes.video", "com.mxtech.videoplayer.ad", "org.videolan.vlc", "com.android.gallery3d")
             "weather" -> listOf("ru.yandex.weatherplugin", "com.teyes.weather", "com.gismeteo.client")
@@ -181,8 +238,6 @@ class MainActivity : Activity() {
         o.put("location", checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
         o.put("write", Settings.System.canWrite(this))
         o.put("serviceRunning", Hub.service != null)
-        o.put("navConnected", FlowNotificationListener.connected)
-        o.put("navTitle", FlowNotificationListener.navTitle)
         o.put("model", Build.MODEL ?: "")
         return o
     }
@@ -196,6 +251,7 @@ class MainActivity : Activity() {
         pushStatus()
         Hub.service?.push()
         Hub.service?.onTopPackage(packageName)
+        Hub.service?.armResume(2600)
         window.decorView.systemUiVisibility = (
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
             View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
@@ -210,7 +266,8 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         Hub.activity = null
         try { greetPlayer?.release() } catch (e: Exception) { }
-        greetPlayer = null
+        try { pool?.release() } catch (e: Exception) { }
+        greetPlayer = null; pool = null
         super.onDestroy()
     }
 }
