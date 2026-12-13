@@ -12,16 +12,24 @@
   --acc:#ffb020;--acc2:#2dd4ff;
   --font:-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif;
   --mono:'Consolas','Roboto Mono',monospace;
+  --warm:0;--scrim:0;
 }
 body[data-accent="cyan"]{--acc:#2dd4ff;--acc2:#ffb020}
 body[data-accent="magenta"]{--acc:#ff4fd8;--acc2:#2dd4ff}
 body[data-accent="lime"]{--acc:#b6ff3d;--acc2:#2dd4ff}
+body.night{--acc:#ffa338;--acc2:#ff7a4d;--cyan:#ffb86b;--magenta:#ff8a5c;--ink:#ffe9cf;--mut:#c9a982;--dim:#8a7358;
+  --bg0:#0a0603;--bg1:#130c05;--bg2:#1b1208;--line:#33240f;--line2:#4a3316}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{height:100%;overflow:hidden;background:var(--bg0);color:var(--ink);font-family:var(--font)}
 body{background:radial-gradient(900px 480px at 10% -10%,rgb(45 212 255/.09),transparent 60%),
              radial-gradient(800px 480px at 95% 100%,rgb(255 176 32/.08),transparent 55%),
              linear-gradient(180deg,#05070d,#070b14 70%)}
+body.night{background:radial-gradient(900px 480px at 10% -10%,rgb(255 140 40/.07),transparent 60%),
+             radial-gradient(800px 480px at 95% 100%,rgb(255 90 30/.06),transparent 55%),
+             linear-gradient(180deg,#0a0603,#120a04 70%)}
 body.hasbg{background-size:cover;background-position:center}
+#warm{position:fixed;inset:0;z-index:90;pointer-events:none;background:linear-gradient(180deg,rgb(255 138 40/.5),rgb(255 96 20/.5));opacity:var(--warm);mix-blend-mode:multiply;transition:opacity .5s}
+#scrim{position:fixed;inset:0;z-index:91;pointer-events:none;background:#000;opacity:var(--scrim);transition:opacity .5s}
 svg{display:block}
 .hide{display:none!important}
 ::-webkit-scrollbar{width:8px}
@@ -48,13 +56,25 @@ svg{display:block}
 .chip svg{width:15px;height:15px;stroke:currentColor}
 .iconbtn{width:clamp(34px,5.4vh,44px);height:clamp(34px,5.4vh,44px);border-radius:11px;border:1px solid var(--line2);background:var(--bg2);color:var(--mut);cursor:pointer;display:grid;place-items:center}
 .iconbtn:active{transform:scale(.92);color:var(--acc)}
-.iconbtn svg{width:19px;height:19px}
-.iconbtn.on{color:var(--acc);border-color:var(--acc)}
-#sndIco,#muteIco,#muPlayIco{display:grid;place-items:center}
+.iconbtn svg{width:19px;height:19px;stroke:currentColor}
+.iconbtn.on{color:var(--acc);border-color:var(--acc);background:rgb(255 176 32/.1)}
 .setup-btn{background:transparent;border:1px solid var(--line2);color:var(--mut);font-weight:800;font-size:clamp(9px,1.5vh,11px);padding:clamp(8px,1.3vh,11px) clamp(10px,1.1vw,14px);border-radius:11px;cursor:pointer;letter-spacing:.07em;text-transform:uppercase;display:flex;gap:7px;align-items:center}
 .setup-btn:active{color:var(--acc);border-color:var(--acc)}
 .setup-btn svg{width:15px;height:15px;stroke:currentColor}
 
+#radar{flex:none;display:none;align-items:center;gap:clamp(9px,1.1vw,16px);border-radius:16px;padding:clamp(7px,1.2vh,13px) clamp(10px,1.2vw,16px);
+  background:linear-gradient(90deg,rgb(255 77 94/.24),rgb(255 176 32/.12));border:1px solid rgb(255 77 94/.55);box-shadow:0 0 26px rgb(255 77 94/.2)}
+#radar.on{display:flex;animation:rp 1.15s ease-in-out infinite}
+@keyframes rp{0%,100%{box-shadow:0 0 0 0 rgb(255 77 94/.35)}50%{box-shadow:0 0 0 10px rgb(255 77 94/0)}}
+#radar .ric{width:clamp(34px,5.6vh,48px);height:clamp(34px,5.6vh,48px);flex:none;border-radius:13px;background:var(--red);display:grid;place-items:center}
+#radar .ric svg{width:60%;height:60%;stroke:#fff}
+#radar .rt{flex:1;min-width:0}
+#radar .rtype{font-size:clamp(9px,1.4vh,11px);font-weight:800;letter-spacing:.16em;color:#ffd9c2;text-transform:uppercase}
+#radar .rdist{font-family:var(--mono);font-size:clamp(18px,3.6vh,32px);font-weight:800;color:#fff;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#radar .rsub{font-size:clamp(9px,1.4vh,11px);color:#ffcbb4;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#radar .sign{width:clamp(36px,6vh,52px);height:clamp(36px,6vh,52px);flex:none;border-radius:50%;background:#fff;border:clamp(4px,.7vh,6px) solid var(--red);color:#111;display:grid;place-items:center;font-family:var(--mono);font-weight:800;font-size:clamp(13px,2.3vh,20px)}
+#radar .rx{width:30px;height:30px;flex:none;border-radius:9px;border:1px solid rgb(255 255 255/.25);background:rgb(0 0 0/.25);color:#fff;cursor:pointer;display:grid;place-items:center;font-size:15px;font-weight:800}
+#radar .bar{position:absolute}
 #callbar{flex:none;display:none;align-items:center;gap:12px;background:linear-gradient(90deg,rgb(61 220 132/.18),rgb(61 220 132/.05));border:1px solid rgb(61 220 132/.45);border-radius:14px;padding:clamp(6px,1vh,10px) 14px}
 #callbar.on{display:flex}
 #callbar .pulse{width:clamp(30px,4.8vh,40px);height:clamp(30px,4.8vh,40px);flex:none;border-radius:50%;background:var(--green);display:grid;place-items:center;animation:cp 1.1s infinite}
@@ -69,6 +89,8 @@ svg{display:block}
 .card{border-radius:18px;padding:clamp(9px,1.4vh,18px);position:relative;overflow:hidden;min-height:0;display:flex;flex-direction:column}
 .nav-card{background:linear-gradient(160deg,rgb(45 212 255/.10),rgb(45 212 255/.02));border:1px solid rgb(45 212 255/.22)}
 .mu-card{background:linear-gradient(160deg,rgb(255 79 216/.10),rgb(255 79 216/.02));border:1px solid rgb(255 79 216/.22)}
+body.night .nav-card{background:linear-gradient(160deg,rgb(255 160 60/.10),rgb(255 120 40/.02));border-color:rgb(255 160 60/.24)}
+body.night .mu-card{background:linear-gradient(160deg,rgb(255 120 60/.10),rgb(255 90 30/.02));border-color:rgb(255 120 60/.24)}
 .chead{flex:none;display:flex;align-items:center;gap:8px;font-size:clamp(9px,1.5vh,11px);font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:clamp(5px,.9vh,11px);min-width:0}
 .chead .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .nav-card .chead{color:var(--cyan)}.mu-card .chead{color:var(--magenta)}
@@ -78,9 +100,10 @@ svg{display:block}
 .src button.on{background:var(--magenta);border-color:var(--magenta);color:#0a0f1c}
 .nav-body{display:flex;gap:clamp(9px,1.1vw,18px);align-items:center;flex:1;min-height:0;overflow:hidden}
 .nav-arrow{width:clamp(46px,9vh,88px);height:clamp(46px,9vh,88px);flex:none;border-radius:18px;display:grid;place-items:center;background:rgb(45 212 255/.14);border:1px solid rgb(45 212 255/.4)}
+body.night .nav-arrow{background:rgb(255 160 60/.14);border-color:rgb(255 160 60/.4)}
 .nav-arrow svg{width:55%;height:55%;stroke:var(--cyan)}
 .nav-arrow.pulse{animation:np 1s infinite}
-@keyframes np{0%,100%{box-shadow:0 0 0 0 rgb(45 212 255/.5)}50%{box-shadow:0 0 0 10px rgb(45 212 255/0)}}
+@keyframes np{0%,100%{box-shadow:0 0 0 0 rgb(255 176 32/.5)}50%{box-shadow:0 0 0 10px rgb(255 176 32/0)}}
 .nav-txt{min-width:0;flex:1}
 .nav-dist{font-family:var(--mono);font-size:clamp(20px,4.6vh,42px);font-weight:800;color:var(--cyan);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav-st{font-size:clamp(11px,2.1vh,17px);font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -143,6 +166,7 @@ body.stacked .card{min-height:clamp(130px,22vh,220px)}
 body.tiny .ck-date,body.tiny .ck-loc,body.tiny .nav-meta{display:none}
 
 .overlay{position:fixed;inset:0;background:rgb(4 6 11/.97);z-index:100;display:none;overflow-y:auto;padding:22px 16px}
+body.night .overlay{background:rgb(10 6 3/.97)}
 .overlay.on{display:block}
 .scard{max-width:760px;margin:0 auto 12px;background:linear-gradient(180deg,var(--bg1),rgb(10 15 28/.6));border:1px solid var(--line);border-radius:16px;padding:16px}
 .scard h2{font-size:10px;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:var(--dim);margin-bottom:11px}
@@ -152,6 +176,12 @@ body.tiny .ck-date,body.tiny .ck-loc,body.tiny .nav-meta{display:none}
 .sw .knob{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:.18s}
 .sw[aria-checked="true"]{background:var(--acc);border-color:var(--acc)}
 .sw[aria-checked="true"] .knob{left:24px;background:#0a0f1c}
+.seg{display:flex;gap:5px;flex:none}
+.seg button{border:1px solid var(--line2);background:var(--bg2);color:var(--mut);font-size:11px;font-weight:800;padding:8px 12px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:#0a0f1c}
+.srow input[type=range]{-webkit-appearance:none;flex:1.4;height:6px;border-radius:4px;background:linear-gradient(90deg,var(--acc) var(--fill,50%),#22304d var(--fill,50%));min-width:110px}
+.srow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--acc);border:2px solid #0a0f1c}
+.srow .val{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--acc);width:44px;text-align:right;flex:none}
 .prow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgb(29 42 68/.6)}
 .prow:last-child{border-bottom:none}
 .pdot{width:10px;height:10px;flex:none;border-radius:50%;background:var(--red)}
@@ -216,6 +246,7 @@ body.tiny .ck-date,body.tiny .ck-loc,body.tiny .nav-meta{display:none}
 </style>
 </head>
 <body data-accent="amber">
+<div id="warm"></div><div id="scrim"></div>
 <div id="splash"><div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 22 9 2M20 22 15 2M12 6v3M12 13v3M12 20v1"/></svg></div><p>TEYES FLOW</p></div>
 
 <div class="wrap">
@@ -227,9 +258,22 @@ body.tiny .ck-date,body.tiny .ck-loc,body.tiny .nav-meta{display:none}
     </div>
     <div class="sysbar">
       <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 15l4-6"/><path d="M3.5 15a9 9 0 1 1 17 0"/></svg><b id="chipSpd">0</b> км/ч</div>
-      <button class="iconbtn on" id="sndB"><span id="sndIco"></span></button>
+      <button class="iconbtn" id="nightB" title="Ночной режим"><span id="nightIco"></span></button>
+      <button class="iconbtn on" id="radarB" title="Звук антирадара"><span id="radarIco"></span></button>
+      <button class="iconbtn on" id="sndB" title="Звуки нажатий"><span id="sndIco"></span></button>
       <button class="setup-btn" id="openSetup"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>Настройка</button>
     </div>
+  </div>
+
+  <div id="radar">
+    <div class="ric"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="12" x2="18" y2="6"/></svg></div>
+    <div class="rt">
+      <div class="rtype" id="rType">КАМЕРА</div>
+      <div class="rdist" id="rDist">—</div>
+      <div class="rsub" id="rSub">антирадар</div>
+    </div>
+    <div class="sign" id="rLimit">60</div>
+    <button class="rx" id="rX">×</button>
   </div>
 
   <div id="callbar">
@@ -297,48 +341,67 @@ body.tiny .ck-date,body.tiny .ck-loc,body.tiny .nav-meta{display:none}
 <div class="overlay" id="setup">
   <button class="close-x" id="closeSetup"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
 
+  <div class="scard"><h2>Звук · радио не замолкает</h2>
+    <div class="srow"><label>Возвращать звук, если он пропал</label><button class="sw" id="swResume" role="switch" aria-checked="true"><span class="knob"></span></button></div>
+    <div class="hint">Панель больше не забирает аудифокус: клики и приветствие идут как системные звуки и смешиваются с радио. Если радио или антирадар всё же оборвали звук — панель сама вернёт воспроизведение после переключения на неё или после голосового предупреждения.</div>
+    <div class="srow"><label>Звуки нажатий</label><button class="sw" id="swSound" role="switch" aria-checked="true"><span class="knob"></span></button></div>
+    <div class="srow"><button class="big-btn ghost" id="resumeNow" style="margin:0">Вернуть звук сейчас</button></div>
+  </div>
+
+  <div class="scard"><h2>Антирадар</h2>
+    <div class="srow"><label>Баннер предупреждения</label><button class="sw" id="swRadar" role="switch" aria-checked="true"><span class="knob"></span></button></div>
+    <div class="srow"><label>Свой сигнал панели</label><button class="sw" id="swRadarSnd" role="switch" aria-checked="true"><span class="knob"></span></button></div>
+    <div class="hint">Читаем уведомление антирадара (Стрелка и подобные): дистанция, ограничение и тип появляются крупно сверху. Сигнал панели — короткий системный бип, он не глушит радио.</div>
+    <div class="srow"><button class="big-btn ghost" id="radarTest" style="margin:0">Проверить баннер</button></div>
+  </div>
+
+  <div class="scard"><h2>Ночной режим</h2>
+    <div class="srow"><label>Режим</label><div class="seg" id="nightSeg">
+      <button data-n="auto" class="on">Авто</button><button data-n="day">День</button><button data-n="night">Ночь</button></div></div>
+    <div class="srow"><label>Тёплый фильтр</label><input type="range" id="warmR" min="0" max="90" value="55"><span class="val" id="warmV">55%</span></div>
+    <div class="srow"><label>Затемнение панели</label><input type="range" id="scrimR" min="0" max="70" value="58"><span class="val" id="scrimV">58%</span></div>
+    <div class="srow"><label>Ночная яркость экрана</label><input type="range" id="dimR" min="0" max="60" value="0"><span class="val" id="dimV">выкл</span></div>
+    <div class="hint" id="sunHint">Авто включается по закату от GPS. Ночная яркость экрана требует разрешения «Изменение системных настроек» и возвращается утром.</div>
+  </div>
+
   <div class="scard"><h2>Разрешения</h2>
     <div class="prow"><span class="pdot" id="dOverlay"></span><div class="pn"><b>Поверх других приложений</b><span>автозапуск и возврат на панель</span></div><button class="pbtn" data-req="overlay">Открыть</button></div>
-    <div class="prow"><span class="pdot" id="dNotif"></span><div class="pn"><b>Доступ к уведомлениям</b><span>навигация, плеер, вызовы</span></div><button class="pbtn" data-req="notif">Открыть</button></div>
+    <div class="prow"><span class="pdot" id="dNotif"></span><div class="pn"><b>Доступ к уведомлениям</b><span>навигация, плеер, антирадар, вызовы</span></div><button class="pbtn" data-req="notif">Открыть</button></div>
     <div class="prow"><span class="pdot" id="dAcc"></span><div class="pn"><b>Спец. возможности · TEYES FLOW</b><span>возврат на панель после закрытия приложения</span></div><button class="pbtn" data-req="accessibility">Открыть</button></div>
-    <div class="prow"><span class="pdot" id="dStorage"></span><div class="pn"><b>Память устройства</b><span>свои обои и аудио-приветствие</span></div><button class="pbtn" data-req="storage">Открыть</button></div>
-    <div class="prow"><span class="pdot" id="dLoc"></span><div class="pn"><b>Местоположение</b><span>GPS-скорость</span></div><button class="pbtn" data-req="location">Открыть</button></div>
-    <div class="prow"><span class="pdot" id="dWrite"></span><div class="pn"><b>Изменение системных настроек</b><span>ползунок яркости</span></div><button class="pbtn" data-req="write">Открыть</button></div>
-    <div class="prow"><span class="pdot ok"></span><div class="pn"><b>Автозапуск в настройках магнитолы</b><span>добавь TEYES FLOW в белый список Teyes</span></div><button class="pbtn" data-req="autostart">Открыть</button></div>
+    <div class="prow"><span class="pdot" id="dStorage"></span><div class="pn"><b>Память устройства</b><span>обои и аудио-приветствие</span></div><button class="pbtn" data-req="storage">Открыть</button></div>
+    <div class="prow"><span class="pdot" id="dLoc"></span><div class="pn"><b>Местоположение</b><span>скорость и закат для ночного режима</span></div><button class="pbtn" data-req="location">Открыть</button></div>
+    <div class="prow"><span class="pdot" id="dWrite"></span><div class="pn"><b>Изменение системных настроек</b><span>яркость</span></div><button class="pbtn" data-req="write">Открыть</button></div>
+    <div class="prow"><span class="pdot ok"></span><div class="pn"><b>Автозапуск в настройках магнитолы</b><span>белый список Teyes</span></div><button class="pbtn" data-req="autostart">Открыть</button></div>
   </div>
 
   <div class="scard"><h2>Запуск и возврат</h2>
     <div class="srow"><label>Открывать TEYES FLOW при старте магнитолы</label><button class="sw" id="swBoot" role="switch" aria-checked="false"><span class="knob"></span></button></div>
-    <div class="srow"><label>Возвращаться на панель, когда закрыл приложение</label><button class="sw" id="swReturnHome" role="switch" aria-checked="true"><span class="knob"></span></button></div>
-    <div class="hint">Нужны «Поверх других приложений» и «Спец. возможности». Кнопка «Домой» внизу даёт 60 секунд свободы — панель не перехватит экран.</div>
+    <div class="srow"><label>Возвращаться на панель после закрытия приложения</label><button class="sw" id="swReturnHome" role="switch" aria-checked="true"><span class="knob"></span></button></div>
     <div class="srow"><label>Собирать данные в фоне</label><button class="sw" id="swAuto" role="switch" aria-checked="true"><span class="knob"></span></button></div>
     <div class="srow"><label>После автозапуска приложений вернуться сюда</label><button class="sw" id="swReturn" role="switch" aria-checked="true"><span class="knob"></span></button></div>
     <div class="srow"><button class="big-btn ghost" id="batteryBtn" style="margin:0">Отключить оптимизацию батареи</button></div>
   </div>
 
-  <div class="scard"><h2>Приложения кнопок · выбери из списка</h2>
+  <div class="scard"><h2>Приложения кнопок</h2>
     <div id="srcRows"></div>
-    <div class="hint">Ничего вписывать вручную не нужно — нажми «Выбрать» и найди приложение в списке. «Авто» вернёт встроенный поиск.</div>
     <div class="srow"><button class="big-btn ghost" id="refreshApps" style="margin:8px 0 0">Обновить список приложений</button></div>
   </div>
 
   <div class="scard"><h2>Автозапуск приложений</h2>
     <div class="chips" id="autoChips"></div>
     <div class="srow"><button class="big-btn" id="addAuto" style="margin:9px 0 0">+ Добавить в автозапуск</button></div>
-    <div class="hint">Запустятся сами после открытия панели, с паузой ~1.5 с. Антирадар продолжит работать в фоне.</div>
   </div>
 
   <div class="scard"><h2>Плитки главного экрана</h2>
     <div id="orderList"></div>
     <div class="srow"><button class="big-btn" id="addApp" style="margin:9px 0 0">+ Добавить приложение</button></div>
-    <div class="hint">Порядок меняется здесь: тяни за ручку ⠿ или жми ▲ / ▼.</div>
+    <div class="hint">Порядок: тяни за ручку ⠿ или жми ▲ / ▼.</div>
   </div>
 
   <div class="scard"><h2>Фон и приветствие</h2>
     <div class="srow"><button class="big-btn ghost" id="bgPick" style="margin:0">Выбрать обои</button><button class="big-btn ghost" id="bgClear" style="margin:0">Сбросить фон</button></div>
     <div class="srow"><label>Голосовое приветствие при входе</label><button class="sw" id="swGreet" role="switch" aria-checked="true"><span class="knob"></span></button></div>
     <div class="srow"><button class="big-btn ghost" id="greetPick" style="margin:0">Выбрать аудио</button><button class="big-btn ghost" id="greetClear" style="margin:0">Убрать аудио</button></div>
-    <div class="hint">Откроется встроенный проводник по памяти магнитолы и USB — системный выбор файлов не нужен.</div>
   </div>
 
   <div class="scard"><h2>Стиль</h2>
@@ -347,11 +410,10 @@ body.tiny .ck-date,body.tiny .ck-loc,body.tiny .nav-meta{display:none}
       <button class="swatch" data-accent="cyan" aria-pressed="false"></button>
       <button class="swatch" data-accent="magenta" aria-pressed="false"></button>
       <button class="swatch" data-accent="lime" aria-pressed="false"></button></div></div>
-    <div class="srow"><label>Звуки нажатий</label><button class="sw" id="swSound" role="switch" aria-checked="true"><span class="knob"></span></button></div>
   </div>
 
   <div class="scard"><h2>Безопасность</h2>
-    <div class="safe"><span>Без root</span><span>Не заменяет лаунчер</span><span>Удаляется как приложение</span><span>Настройки локально</span><span id="devTag">SPRO Plus</span></div>
+    <div class="safe"><span>Без root</span><span>Не заменяет лаунчер</span><span>Не забирает аудифокус</span><span>Удаляется как приложение</span><span id="devTag">SPRO Plus</span></div>
     <button class="big-btn" id="resetBtn" style="margin-top:12px">Сброс настроек</button>
     <button class="big-btn danger" id="uninstallBtn">Страница приложения (удалить)</button>
   </div>
@@ -388,6 +450,10 @@ const ICO={
   pause:'<rect x="5" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="15" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/>',
   vol:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>',
   volx:'<path d="M11 5 6 9H2v6h4l5 4z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  radar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="12" x2="18" y2="6"/>',
+  radaroff:'<circle cx="12" cy="12" r="9"/><line x1="4" y1="20" x2="20" y2="4"/>',
   grip:'<circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/>',
   up:'<polyline points="6 15 12 9 18 15"/>',down:'<polyline points="6 9 12 15 18 9"/>',
   right:'<line x1="4" y1="12" x2="20" y2="12"/><polyline points="13 5 20 12 13 19"/>',
@@ -408,7 +474,7 @@ const TILES={
   radio:{l:'Радио',c:'#ffb020',ic:ICO.radio},
   phone:{l:'Телефон',c:'#3ddc84',ic:ICO.phone},
   bt:{l:'Bluetooth',c:'#4f7cff',ic:'<path d="M6.5 6.5 17.5 17.5 12 23V1l5.5 5.5L6.5 17.5"/>'},
-  radar:{l:'Антирадар',c:'#ff4d5e',ic:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="12" x2="18" y2="6"/>'},
+  radar:{l:'Антирадар',c:'#ff4d5e',ic:ICO.radar},
   video:{l:'Видео',c:'#ff7a4d',ic:'<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>'},
   weather:{l:'Погода',c:'#8fa0bf',ic:'<path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 1.5A4 4 0 0 0 6.5 19z"/>'},
   settings:{l:'Магнитола',c:'#5b6b8c',ic:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>'}
@@ -416,17 +482,18 @@ const TILES={
 const SRC_KEYS=[['nav','Навигатор'],['music','Музыка'],['radio','Радио'],['bt','Bluetooth'],['radar','Антирадар'],['video','Видео'],['weather','Погода'],['settings','Магнитола']];
 const SRC_LABEL={music:'Музыка',radio:'Радио FM',bt:'Bluetooth аудио',phone:'Телефон',idle:'Ничего не играет'};
 const DEFAULT_SHORTCUTS=['nav','music','radio','phone','bt','radar','video','weather','settings'];
-let CFG={sound:true,accent:'amber',autostart:true,launchOnBoot:false,returnHome:true,autoReturn:true,greet:true,source:'music',
+const DEF={sound:true,accent:'amber',autostart:true,launchOnBoot:false,returnHome:true,autoReturn:true,greet:true,source:'music',
+  radarBanner:true,radarSound:true,resumeAudio:true,nightMode:'auto',nightWarm:55,nightScrim:58,nightDim:0,
   pkg:{nav:'ru.yandex.yandexnavi',music:'',radio:'',bt:'',radar:'',video:'',weather:'',settings:''},
   shortcuts:DEFAULT_SHORTCUTS.slice(),autoApps:[]};
+let CFG=JSON.parse(JSON.stringify(DEF));
 let MED={playing:false,pos:0,dur:0,ts:0,title:'',artist:'',art:'',source:'idle',live:true};
-let volDrag=false,brDrag=false,APPS=[],APP_MAP={},pickerMode='tile',pickerKey='',ORDER_MAP={};
+let NIGHT=false, volDrag=false, brDrag=false, APPS=[], APP_MAP={}, pickerMode='tile', pickerKey='', ORDER_MAP={};
 let FB={kind:'image',path:'',parent:'',roots:[]};
+let radarShown=0, radarTest=0;
 
-let AC=null;
-document.addEventListener('pointerdown',()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();});
-function tone(f,d,g){if(!CFG.sound||!AC)return;try{const t=AC.currentTime,o=AC.createOscillator(),gn=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn);gn.connect(AC.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
-const click=()=>tone(760,.06,.03);
+const click=()=>{ if(CFG.sound&&B) B.tick(); };
+const soft=()=>{ if(CFG.sound&&B) B.soft(); };
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.orow'))e.preventDefault();});
 
 function fit(){
@@ -439,10 +506,10 @@ addEventListener('resize',fit); fit();
 
 function loadCfg(){
   try{ if(B) CFG=Object.assign(CFG,JSON.parse(B.getConfig())); }catch(e){}
-  CFG.pkg=Object.assign({nav:'ru.yandex.yandexnavi',music:'',radio:'',bt:'',radar:'',video:'',weather:'',settings:''},CFG.pkg||{});
+  CFG.pkg=Object.assign({},DEF.pkg,CFG.pkg||{});
   if(!Array.isArray(CFG.shortcuts)||!CFG.shortcuts.length) CFG.shortcuts=DEFAULT_SHORTCUTS.slice();
   if(!Array.isArray(CFG.autoApps)) CFG.autoApps=[];
-  if(!CFG.shortcuts.some(e=>typeof e==='string'?e==='radar':/radar|antiradar/i.test(e.pkg||''))) CFG.shortcuts.splice(Math.min(5,CFG.shortcuts.length),0,'radar');
+  if(!CFG.shortcuts.some(e=>typeof e==='string'?e==='radar':/radar|antiradar|strelka/i.test(e.pkg||''))) CFG.shortcuts.splice(Math.min(5,CFG.shortcuts.length),0,'radar');
   renderCfg();
 }
 function pushCfg(){ if(B) B.setConfig(JSON.stringify(CFG)); }
@@ -451,13 +518,29 @@ function renderCfg(){
   $('swSound').setAttribute('aria-checked',CFG.sound?'true':'false');
   $('sndB').classList.toggle('on',CFG.sound);
   $('sndIco').innerHTML=svg(CFG.sound?'vol':'volx',19);
+  $('swRadar').setAttribute('aria-checked',CFG.radarBanner?'true':'false');
+  $('swRadarSnd').setAttribute('aria-checked',CFG.radarSound?'true':'false');
+  $('radarB').classList.toggle('on',CFG.radarSound);
+  $('radarIco').innerHTML=svg(CFG.radarSound?'radar':'radaroff',19);
+  $('swResume').setAttribute('aria-checked',CFG.resumeAudio?'true':'false');
   $('swAuto').setAttribute('aria-checked',CFG.autostart?'true':'false');
   $('swBoot').setAttribute('aria-checked',CFG.launchOnBoot?'true':'false');
   $('swReturnHome').setAttribute('aria-checked',CFG.returnHome?'true':'false');
   $('swReturn').setAttribute('aria-checked',CFG.autoReturn?'true':'false');
   $('swGreet').setAttribute('aria-checked',CFG.greet?'true':'false');
+  document.querySelectorAll('#nightSeg button').forEach(b=>b.classList.toggle('on',b.dataset.n===CFG.nightMode));
+  $('warmR').value=CFG.nightWarm; $('warmV').textContent=CFG.nightWarm+'%'; setFill($('warmR'));
+  $('scrimR').value=CFG.nightScrim; $('scrimV').textContent=CFG.nightScrim+'%'; setFill($('scrimR'));
+  $('dimR').value=CFG.nightDim; $('dimV').textContent=CFG.nightDim?CFG.nightDim+'%':'выкл'; setFill($('dimR'));
   document.querySelectorAll('.swatch').forEach(s=>s.setAttribute('aria-pressed',s.dataset.accent===CFG.accent?'true':'false'));
-  renderSrcRows();
+  applyNight(); renderSrcRows();
+}
+function applyNight(){
+  document.body.classList.toggle('night',NIGHT);
+  $('nightB').classList.toggle('on',NIGHT);
+  $('nightIco').innerHTML=svg(NIGHT?'moon':'sun',19);
+  document.documentElement.style.setProperty('--warm', NIGHT?(CFG.nightWarm/100):0);
+  document.documentElement.style.setProperty('--scrim', NIGHT?(CFG.nightScrim/100*0.55):0);
 }
 function entry(e){ return typeof e==='string' ? {key:e,label:(TILES[e]||{}).l||e,color:(TILES[e]||{}).c||'#8fa0bf',ic:(TILES[e]||{}).ic} : e; }
 function eid(raw){ return typeof raw==='string'?raw:('c:'+raw.pkg); }
@@ -470,8 +553,7 @@ function renderSrcRows(){
     const pkg=CFG.pkg[k]||'';
     const row=document.createElement('div'); row.className='approw';
     const ic=pkg?appIcon(pkg):'';
-    row.innerHTML='<span class="an">'+label+'</span><div class="av">'+
-      (ic?'<img src="'+ic+'">':'')+
+    row.innerHTML='<span class="an">'+label+'</span><div class="av">'+(ic?'<img src="'+ic+'">':'')+
       '<span>'+(pkg?appName(pkg):'Авто-поиск')+'</span></div>'+
       '<button class="pbtn pick">Выбрать</button><button class="pbtn ghost auto">Авто</button>';
     row.querySelector('.pick').addEventListener('click',()=>openPicker('source',k));
@@ -540,17 +622,13 @@ function applyBg(url){
   document.body.classList.add('hasbg');
   document.body.style.backgroundImage='linear-gradient(rgb(5 7 13/.55),rgb(5 7 13/.8)), url("'+url+'")';
 }
-function setSource(s){
-  document.querySelectorAll('.src button').forEach(b=>b.classList.toggle('on',b.dataset.src===s));
-}
+function setSource(s){ document.querySelectorAll('.src button').forEach(b=>b.classList.toggle('on',b.dataset.src===s)); }
 function renderMedia(){
   const s=MED.source||'idle';
-  const card=$('muCard');
-  card.classList.toggle('live', MED.live||MED.dur<=0);
+  $('muCard').classList.toggle('live', MED.live||MED.dur<=0);
   $('muHead').textContent = s==='radio'?'Радио':(s==='bt'?'Bluetooth':(s==='phone'?'Телефон':'Сейчас играет'));
   $('muLiveTxt').textContent = s==='phone'?'РАЗГОВОР':(s==='radio'?'ПРЯМОЙ ЭФИР · FM':(s==='bt'?'ПОТОК С ТЕЛЕФОНА':'ЖИВОЙ ИСТОЧНИК'));
-  const fallback=SRC_LABEL[s]||'Ничего не играет';
-  $('muTitle').textContent=MED.title||fallback;
+  $('muTitle').textContent=MED.title||SRC_LABEL[s]||'Ничего не играет';
   $('muArtist').textContent=MED.artist||(MED.playing?'воспроизведение':'пауза');
   $('muPlayIco').innerHTML=svg(MED.playing?'pause':'play',24);
   $('muDur').textContent=fmtT(MED.dur);
@@ -559,6 +637,24 @@ function renderMedia(){
   else{
     cover.style.backgroundImage='linear-gradient(135deg,'+(s==='radio'?'#ffb020,#ff4d5e':(s==='bt'?'#4f7cff,#2dd4ff':(s==='phone'?'#3ddc84,#2dd4ff':'#ff4fd8,#2dd4ff')))+')';
     cover.innerHTML=svg(s==='radio'?'radio':(s==='phone'?'phone':'note'),40);
+  }
+}
+function showRadar(r){
+  if(!CFG.radarBanner){ $('radar').classList.remove('on'); return; }
+  const on=!!r.active || Date.now()<radarTest;
+  $('radar').classList.toggle('on',on);
+  if(!on){ radarShown=0; return; }
+  const dist=r.dist||0;
+  $('rType').textContent=r.type||'АНТИРАДАР';
+  $('rDist').textContent=dist?(dist+' м'):(r.text||'Внимание');
+  $('rSub').textContent=r.text||'предупреждение антирадара';
+  $('rLimit').textContent=r.limit||'!';
+  $('rLimit').style.display=(r.limit||!dist)?'grid':'none';
+  const stamp=r.stamp||Date.now();
+  if(stamp!==radarShown){
+    radarShown=stamp;
+    if(CFG.radarSound&&B) B.alert();
+    if(B) B.armResume();
   }
 }
 
@@ -572,12 +668,18 @@ window.TeyesFlow={
     $('dLoc').classList.toggle('ok',!!s.location);
     $('dWrite').classList.toggle('ok',!!s.write);
     $('ckLoc').classList.toggle('on',!!s.serviceRunning&&!!s.location);
-    $('ckLocTxt').textContent=!s.serviceRunning?'служба не запущена':(s.location?'GPS подключен · уведомления '+(s.notif?'включены':'выключены'):'GPS не разрешен');
+    $('ckLocTxt').textContent=!s.serviceRunning?'служба не запущена':(s.location?'GPS подключен · звук не перехватывается':'GPS не разрешен');
     if(s.model) $('devTag').textContent=s.model;
   },
   push(d){
     if(typeof d.speed==='number') $('chipSpd').textContent=d.speed;
     $('ckLoc').classList.toggle('on',!!d.gps);
+    if(typeof d.night==='boolean'&&d.night!==NIGHT){ NIGHT=d.night; applyNight(); soft(); }
+    if(d.sunrise&&d.sunset){
+      const f=x=>{const h=Math.floor(x),m=Math.round((x-h)*60);return pad(h)+':'+pad(m);};
+      $('sunHint').textContent='Восход '+f(parseFloat(d.sunrise))+' · закат '+f(parseFloat(d.sunset))+' · сейчас '+(NIGHT?'ночь':'день')+'. Ночная яркость экрана требует разрешения и возвращается утром.';
+    }
+    if(d.radar) showRadar(d.radar);
     if(d.call){
       $('callbar').classList.toggle('on',!!d.call.active);
       if(d.call.active){$('callName').textContent=d.call.name||'Входящий вызов';$('callText').textContent=d.call.text||'Bluetooth · телефон';}
@@ -616,7 +718,14 @@ $('openSetup').addEventListener('click',()=>{click();$('setup').classList.add('o
 $('closeSetup').addEventListener('click',()=>{click();$('setup').classList.remove('on');});
 $('homeB').addEventListener('click',()=>{click();if(B)B.goHome();});
 $('callOpen').addEventListener('click',()=>{click();if(B)B.launchApp('phone');});
-$('sndB').addEventListener('click',()=>{CFG.sound=!CFG.sound;renderCfg();pushCfg();if(CFG.sound)click();});
+$('rX').addEventListener('click',()=>{click();radarTest=0;$('radar').classList.remove('on');radarShown=0;if(B)B.dismissRadar();});
+$('sndB').addEventListener('click',()=>{CFG.sound=!CFG.sound;renderCfg();pushCfg();click();});
+$('radarB').addEventListener('click',()=>{CFG.radarSound=!CFG.radarSound;renderCfg();pushCfg();click();});
+$('nightB').addEventListener('click',()=>{
+  CFG.nightMode = NIGHT?'day':'night';
+  NIGHT = CFG.nightMode==='night';
+  renderCfg();pushCfg();soft();
+});
 $('muPlay').addEventListener('click',()=>{click();if(B)B.media('playpause');else{MED.playing=!MED.playing;renderMedia();}});
 $('muNext').addEventListener('click',()=>{click();if(B)B.media('next');});
 $('muPrev').addEventListener('click',()=>{click();if(B)B.media('prev');});
@@ -632,19 +741,35 @@ document.querySelectorAll('[data-req]').forEach(b=>b.addEventListener('click',()
   if(m&&B[m])B[m]();
 }));
 $('batteryBtn').addEventListener('click',()=>{if(B)B.openBattery();});
+$('resumeNow').addEventListener('click',()=>{click();if(B)B.armResume();});
+$('radarTest').addEventListener('click',()=>{
+  click(); radarTest=Date.now()+6000;
+  showRadar({active:true,dist:400,limit:60,type:'КАМЕРА',text:'Тест · Стрелка',stamp:Date.now()});
+});
 $('volR').addEventListener('input',e=>{volDrag=true;$('volV').textContent=e.target.value+'%';setFill(e.target);if(B)B.setVolume(+e.target.value);});
 $('volR').addEventListener('change',()=>{volDrag=false;});
 $('brR').addEventListener('input',e=>{brDrag=true;$('brV').textContent=e.target.value+'%';setFill(e.target);if(B)B.setBrightness(+e.target.value);});
 $('brR').addEventListener('change',()=>{brDrag=false;});
 document.querySelectorAll('.swatch').forEach(s=>s.addEventListener('click',()=>{click();CFG.accent=s.dataset.accent;renderCfg();pushCfg();}));
-[['swSound','sound'],['swAuto','autostart'],['swBoot','launchOnBoot'],['swReturnHome','returnHome'],['swReturn','autoReturn'],['swGreet','greet']].forEach(([id,k])=>{
-  $(id).addEventListener('click',()=>{CFG[k]=!CFG[k];renderCfg();pushCfg();click();});
+[['swSound','sound'],['swAuto','autostart'],['swBoot','launchOnBoot'],['swReturnHome','returnHome'],['swReturn','autoReturn'],['swGreet','greet'],
+ ['swRadar','radarBanner'],['swRadarSnd','radarSound'],['swResume','resumeAudio']].forEach(([id,k])=>{
+  $(id).addEventListener('click',()=>{CFG[k]=!CFG[k];renderCfg();pushCfg();click();if(k==='radarBanner'&&!CFG[k])$('radar').classList.remove('on');});
+});
+document.querySelectorAll('#nightSeg button').forEach(b=>b.addEventListener('click',()=>{
+  CFG.nightMode=b.dataset.n;
+  if(CFG.nightMode==='night')NIGHT=true; else if(CFG.nightMode==='day')NIGHT=false;
+  renderCfg();pushCfg();soft();
+}));
+[['warmR','nightWarm','warmV'],['scrimR','nightScrim','scrimV'],['dimR','nightDim','dimV']].forEach(([id,k,v])=>{
+  $(id).addEventListener('input',e=>{
+    CFG[k]=+e.target.value;
+    $(v).textContent=(k==='nightDim'&&CFG[k]===0)?'выкл':CFG[k]+'%';
+    setFill(e.target); applyNight(); pushCfg();
+  });
 });
 $('refreshApps').addEventListener('click',()=>{if(B)B.refreshApps();APPS=[];APP_MAP={};click();});
 $('resetBtn').addEventListener('click',()=>{
-  CFG={sound:true,accent:'amber',autostart:true,launchOnBoot:false,returnHome:true,autoReturn:true,greet:true,source:'music',
-    pkg:{nav:'ru.yandex.yandexnavi',music:'',radio:'',bt:'',radar:'',video:'',weather:'',settings:''},
-    shortcuts:DEFAULT_SHORTCUTS.slice(),autoApps:[]};
+  CFG=JSON.parse(JSON.stringify(DEF));
   pushCfg();renderCfg();renderGrid();applyBg('');if(B)B.clearBackground();click();
 });
 $('uninstallBtn').addEventListener('click',()=>{if(B)B.openAppInfo();});
@@ -656,7 +781,7 @@ $('greetClear').addEventListener('click',()=>{click();if(B)B.clearGreeting();});
 function loadApps(){
   if(APPS.length) return;
   if(B){ try{ APPS=JSON.parse(B.getInstalledApps()); }catch(e){ APPS=[]; } }
-  else APPS=[{label:'Радио FM (демо)',pkg:'com.teyes.radio',icon:'',launchable:true},{label:'Антирадар (демо)',pkg:'com.strelka',icon:'',launchable:true}];
+  else APPS=[{label:'Радио FM (демо)',pkg:'com.teyes.radio',icon:'',launchable:true},{label:'Стрелка (демо)',pkg:'com.strelka',icon:'',launchable:true}];
   APP_MAP={}; APPS.forEach(a=>APP_MAP[a.pkg]=a);
 }
 function openPicker(mode,key){
@@ -685,9 +810,8 @@ function renderPicker(q){
     });
     l.appendChild(b);
   });
-  if(!list.length) l.innerHTML='<div class="hint">Ничего не найдено. Нажми «Обновить список приложений» в настройках.</div>';
+  if(!list.length) l.innerHTML='<div class="hint">Ничего не найдено. Нажми «Обновить список приложений».</div>';
 }
-
 function openBrowser(kind){
   click(); FB.kind=kind;
   if(!B){ $('browser').classList.add('on'); $('fileList').innerHTML='<div class="hint">Проводник доступен на магнитоле.</div>'; return; }
@@ -700,8 +824,7 @@ function openBrowser(kind){
   });
   FB.path=(FB.roots[0]||{}).path||'/sdcard';
   $('browserTitle').textContent = kind==='image'?'Выбери картинку для фона':'Выбери аудио-приветствие';
-  renderBrowser();
-  $('browser').classList.add('on');
+  renderBrowser(); $('browser').classList.add('on');
 }
 function renderBrowser(){
   let d={entries:[],parent:''};
@@ -716,15 +839,11 @@ function renderBrowser(){
     b.addEventListener('click',()=>{
       click();
       if(f.dir){ FB.path=f.path; renderBrowser(); }
-      else{
-        const res=B.useFile(f.path,FB.kind);
-        if(FB.kind==='image'&&res) applyBg(res);
-        $('browser').classList.remove('on');
-      }
+      else{ const res=B.useFile(f.path,FB.kind); if(FB.kind==='image'&&res) applyBg(res); $('browser').classList.remove('on'); }
     });
     l.appendChild(b);
   });
-  if(!(d.entries||[]).length) l.innerHTML='<div class="hint">Пусто или нет доступа. Разреши «Память устройства» и выбери другой накопитель сверху.</div>';
+  if(!(d.entries||[]).length) l.innerHTML='<div class="hint">Пусто или нет доступа. Разреши «Память устройства» и выбери накопитель сверху.</div>';
 }
 $('upBtn').addEventListener('click',()=>{if(FB.parent){FB.path=FB.parent;renderBrowser();click();}});
 $('closeBrowser').addEventListener('click',()=>{click();$('browser').classList.remove('on');});
@@ -754,7 +873,7 @@ function sortableRows(container,box,onDrop){
     if(ghost){ghost.remove();ghost=null;}
     if(el)el.classList.remove('placeholder');
     const was=active;active=false;el=null;
-    if(was){ if(drop){tone(520,.08,.03);onDrop([].slice.call(container.children).map(n=>n.dataset.id));} else renderGrid(); }
+    if(was){ if(drop){onDrop([].slice.call(container.children).map(n=>n.dataset.id));} else renderGrid(); }
   }
   function up(){stop(true);} function cancel(){stop(false);}
   container.addEventListener('pointerdown',e=>{
@@ -781,6 +900,7 @@ function loop(now){
     lastSec=d.getSeconds();
     $('ckTime').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
     $('ckDate').textContent=WD[d.getDay()]+', '+d.getDate()+' '+MO[d.getMonth()];
+    if(radarTest&&Date.now()>radarTest){radarTest=0;$('radar').classList.remove('on');}
   }
   if(MED.dur>0&&now-lastProg>250){
     lastProg=now;
@@ -794,7 +914,7 @@ $('muPlayIco').innerHTML=svg('play',24);
 $('muteIco').innerHTML=svg('vol',20);
 $('navArrow').innerHTML=svg('straight',44);
 setFill($('volR'));setFill($('brR'));
-loadCfg();loadApps();renderGrid();renderMedia();requestAnimationFrame(loop);
+loadCfg();loadApps();renderGrid();renderMedia();applyNight();requestAnimationFrame(loop);
 sortableRows($('orderList'),$('setup'),applyOrder);
 setTimeout(()=>{const s=$('splash');if(s)s.remove();},850);
 if(B){
@@ -810,10 +930,12 @@ if(B){
     },1500*(i+1)));
   }
 } else {
-  let sp=42;
+  let sp=42, t=0;
   setInterval(()=>{
-    sp=clamp(sp+(Math.random()*8-4),0,120);
-    TeyesFlow.push({speed:Math.round(sp),gps:true,call:{active:false},
+    sp=clamp(sp+(Math.random()*8-4),0,120); t++;
+    TeyesFlow.push({speed:Math.round(sp),gps:true,night:(t%40)>20,sunrise:'06.40',sunset:'20.10',
+      call:{active:false},
+      radar:(t%18<6)?{active:true,dist:400-(t%6)*60,limit:60,type:'КАМЕРА',text:'Стрелка · контроль скорости',stamp:Math.floor(t/18)}:{active:false},
       nav:{active:true,title:'300 м',text:'Направо · Комсомольская улица'},
       media:{title:'Европа Плюс',artist:'104.7 FM',playing:true,pos:0,dur:0,live:true,source:'radio'},
       vol:65,muted:false,bright:80});
