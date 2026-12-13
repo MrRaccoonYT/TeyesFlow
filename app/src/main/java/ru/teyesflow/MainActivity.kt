@@ -16,6 +16,7 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import org.json.JSONObject
 import java.io.File
 
@@ -175,7 +176,7 @@ class MainActivity : Activity() {
     }
 
     fun launchPackage(pkg: String) {
-        if (!tryStart(pkg)) android.widget.Toast.makeText(this, "Не удалось запустить: $pkg", android.widget.Toast.LENGTH_SHORT).show()
+        if (!tryStart(pkg)) Toast.makeText(this, "Не удалось запустить: $pkg", Toast.LENGTH_SHORT).show()
     }
 
     fun launchApp(key: String) {
@@ -186,11 +187,7 @@ class MainActivity : Activity() {
                 try { startActivity(Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
                 Hub.service?.onAppLaunched("com.android.dialer"); return
             }
-            "home" -> {
-                Hub.service?.suppressReturn(60000)
-                try { startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
-                return
-            }
+            "home" -> { goStock(); return }
             "settings" -> {
                 if (listOf("com.teyes.settings", "com.teyes.carsettings", "com.teyes.factorysettings").any { tryStart(it) }) return
                 try { startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
@@ -212,7 +209,35 @@ class MainActivity : Activity() {
             else -> emptyList()
         }
         if (cands.any { tryStart(it) }) return
-        android.widget.Toast.makeText(this, "Приложение не найдено — выбери его в настройках", android.widget.Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "Приложение не найдено — выбери его в настройках", Toast.LENGTH_LONG).show()
+    }
+
+    private fun stockHomePkg(): String? = try {
+        packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
+            .firstOrNull { it.activityInfo.packageName != packageName }?.activityInfo?.packageName
+    } catch (e: Exception) { null }
+
+    fun isDefaultHome(): Boolean = try {
+        packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
+            ?.activityInfo?.packageName == packageName
+    } catch (e: Exception) { false }
+
+    fun goStock() {
+        Hub.service?.suppressReturn(60000)
+        val pkg = stockHomePkg()
+        if (pkg != null) {
+            try {
+                startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                    .setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: Exception) { }
+        } else Toast.makeText(this, "Штатный лаунчер не найден", Toast.LENGTH_SHORT).show()
+    }
+
+    fun openHomeSettings() {
+        try { startActivity(Intent("android.settings.HOME_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        catch (e: Exception) {
+            try { startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { }
+        }
     }
 
     fun bringToFront() {
@@ -238,6 +263,7 @@ class MainActivity : Activity() {
         o.put("location", checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
         o.put("write", Settings.System.canWrite(this))
         o.put("serviceRunning", Hub.service != null)
+        o.put("defaultHome", isDefaultHome())
         o.put("model", Build.MODEL ?: "")
         return o
     }
