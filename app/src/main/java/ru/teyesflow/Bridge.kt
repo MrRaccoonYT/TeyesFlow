@@ -92,16 +92,12 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun launchPackage(pkg: String) { Hub.main.post { a.launchPackage(pkg) } }
     @JavascriptInterface fun launchApp(key: String) { Hub.main.post { a.launchApp(key) } }
     @JavascriptInterface fun bringToFront() { Hub.main.post { a.bringToFront() } }
+    @JavascriptInterface fun goHome() { Hub.main.post { a.goStock() } }
+    @JavascriptInterface fun openHomeSettings() { Hub.main.post { a.openHomeSettings() } }
     @JavascriptInterface fun media(cmd: String) { Hub.main.post { Hub.service?.media(cmd) } }
     @JavascriptInterface fun setVolume(pct: Int) { Hub.main.post { Hub.service?.setVolume(pct) } }
     @JavascriptInterface fun toggleMute() { Hub.main.post { Hub.service?.toggleMute() } }
     @JavascriptInterface fun setBrightness(pct: Int): Boolean = Hub.service?.setBrightness(pct) ?: false
-    @JavascriptInterface fun goHome() {
-        Hub.main.post {
-            Hub.service?.suppressReturn(60000)
-            a.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }
-    }
     @JavascriptInterface fun closeApp() { Hub.main.post { a.finish() } }
     @JavascriptInterface fun permStatus(): String = a.statusJson().toString()
     @JavascriptInterface fun requestOverlay() { a.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + a.packageName))) }
