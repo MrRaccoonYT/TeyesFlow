@@ -27,17 +27,16 @@ import android.util.Base64
 import android.view.KeyEvent
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.util.Calendar
+import java.util.TimeZone
 
 class DataService : Service() {
-    companion object {
-        const val ACT_BOOT = "boot"
-        private val RADIO = listOf("radio", "fm", "tuner")
-        private val BT = listOf("bluetooth", ".bt", "btphone", "a2dp")
-        private val MUSIC = listOf("music", "player", "musicolet", "spotify", "vkmusic")
-    }
+    companion object { const val ACT_BOOT = "boot" }
 
     private var speed = 0f
     private var lastLoc = 0L
+    private var lat = 0.0
+    private var lon = 0.0
     private val handler = Handler(Looper.getMainLooper())
     private var lastPushed = ""
     private var lastLaunched: String? = null
@@ -45,15 +44,35 @@ class DataService : Service() {
     private var suppressUntil = 0L
     private var homePkg = ""
     private var lastSource = "music"
-    private var topPkg = ""
+    private var lastArt = ""
+    private var lastArtTitle = ""
+
+    private var musicWasPlaying = false
+    private var lastMusicSeen = 0L
+    private var resumeArmedUntil = 0L
+    private var resumeAttempts = 0
+    private var lastResume = 0L
+    private var prevRadar = false
+
+    private var sunDay = -1
+    private var sunrise = 6.0
+    private var sunset = 21.0
+    private var nightOn = false
+    private var dimApplied = false
+    private var brightBefore = -1
 
     private val locListener = LocationListener { loc: Location ->
-        speed = loc.speed * 3.6f; lastLoc = System.currentTimeMillis()
+        speed = loc.speed * 3.6f
+        lastLoc = System.currentTimeMillis()
+        if (loc.latitude != 0.0 || loc.longitude != 0.0) { lat = loc.latitude; lon = loc.longitude }
     }
+
     private val tick = object : Runnable {
         override fun run() {
-            push()
+            updateNight()
+            watchAudio()
             checkReturn()
+            push()
             handler.postDelayed(this, 700)
         }
     }
@@ -69,7 +88,7 @@ class DataService : Service() {
         startForeground(1, Notification.Builder(this, "data")
             .setSmallIcon(R.drawable.ic_launcher)
             .setContentTitle("TEYES FLOW")
-            .setContentText("панель активна")
+            .setContentText("панель активна · звук не перехватывается")
             .setContentIntent(open).setOngoing(true).build())
         homePkg = try {
             packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
@@ -85,11 +104,7 @@ class DataService : Service() {
             if (cfg.optBoolean("launchOnBoot", false) && Settings.canDrawOverlays(this)) {
                 listOf(1500L, 5000L, 11000L, 20000L).forEach { d ->
                     handler.postDelayed({
-                        if (Config.obj(this).optBoolean("launchOnBoot", false)) Hub.activity?.bringToFront()
-                            ?: try {
-                                startActivity(Intent(this, MainActivity::class.java)
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                            } catch (e: Exception) { }
+                        if (Config.obj(this).optBoolean("launchOnBoot", false)) bring()
                     }, d)
                 }
             }
@@ -97,28 +112,117 @@ class DataService : Service() {
         return START_STICKY
     }
 
-    fun applyConfig() { lastPushed = ""; push() }
-    fun suppressReturn(ms: Long) { suppressUntil = System.currentTimeMillis() + ms; lastLaunched = null }
-    fun onAppLaunched(pkg: String) { lastLaunched = pkg; launchedAt = System.currentTimeMillis() }
-    fun onTopPackage(pkg: String) {
-        topPkg = pkg
-        if (pkg == packageName) lastLaunched = null
+    private fun bring() {
+        Hub.activity?.bringToFront() ?: try {
+            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) { }
     }
 
-    private fun usageTop(): String {
-        return try {
-            val usm = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-            val now = System.currentTimeMillis()
-            val ev = usm.queryEvents(now - 4000, now)
-            var out = ""
-            val e = UsageEvents.Event()
-            while (ev.hasNextEvent()) {
-                ev.getNextEvent(e)
-                if (e.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND) out = e.packageName
-            }
-            out
-        } catch (e: Exception) { "" }
+    fun applyConfig() { lastPushed = ""; sunDay = -1; updateNight(); push() }
+    fun suppressReturn(ms: Long) { suppressUntil = System.currentTimeMillis() + ms; lastLaunched = null }
+    fun onAppLaunched(pkg: String) { lastLaunched = pkg; launchedAt = System.currentTimeMillis() }
+    fun onTopPackage(pkg: String) { if (pkg == packageName) lastLaunched = null }
+    fun armResume(ms: Long) { resumeArmedUntil = System.currentTimeMillis() + ms; resumeAttempts = 0 }
+    fun onRadarFinished() { armResume(3500) }
+
+    private fun am() = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+    private fun watchAudio() {
+        val cfg = Config.obj(this)
+        val audio = am()
+        val now = System.currentTimeMillis()
+        val active = audio.isMusicActive
+        val radar = FlowNotificationListener.radarActive
+        if (prevRadar && !radar) armResume(3500)
+        prevRadar = radar
+
+        if (active) { musicWasPlaying = true; lastMusicSeen = now; resumeAttempts = 0; return }
+
+        val c = pick()
+        val st = c?.playbackState?.state
+        if (st == PlaybackState.STATE_PAUSED) { musicWasPlaying = false; return }
+
+        if (!cfg.optBoolean("resumeAudio", true)) return
+        if (!musicWasPlaying) return
+        if (FlowNotificationListener.callActive || radar) return
+        if (now > resumeArmedUntil) return
+        if (now - lastMusicSeen < 700) return
+        if (resumeAttempts >= 2 || now - lastResume < 1600) return
+
+        resumeAttempts++
+        lastResume = now
+        try {
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY))
+            audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY))
+        } catch (e: Exception) { }
     }
+
+    private fun sunTimes(day: Int, la: Double, lo: Double) {
+        val lngHour = lo / 15.0
+        fun calc(rising: Boolean): Double {
+            val t = day + ((if (rising) 6.0 else 18.0) - lngHour) / 24.0
+            val m = 0.9856 * t - 3.289
+            var l = m + 1.916 * Math.sin(Math.toRadians(m)) + 0.020 * Math.sin(Math.toRadians(2 * m)) + 282.634
+            l = (l + 360) % 360
+            var ra = Math.toDegrees(Math.atan(0.91764 * Math.tan(Math.toRadians(l))))
+            ra = (ra + 360) % 360
+            ra += (Math.floor(l / 90) * 90 - Math.floor(ra / 90) * 90)
+            ra /= 15.0
+            val sinDec = 0.39782 * Math.sin(Math.toRadians(l))
+            val cosDec = Math.cos(Math.asin(sinDec))
+            val cosH = (Math.cos(Math.toRadians(90.833)) - sinDec * Math.sin(Math.toRadians(la))) /
+                (cosDec * Math.cos(Math.toRadians(la)))
+            if (cosH > 1 || cosH < -1) return if (rising) 6.0 else 21.0
+            var h = if (rising) 360 - Math.toDegrees(Math.acos(cosH)) else Math.toDegrees(Math.acos(cosH))
+            h /= 15.0
+            val tt = h + ra - 0.06571 * t - 6.622
+            val ut = (tt - lngHour + 24) % 24
+            val tz = TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 3600000.0
+            return (ut + tz + 24) % 24
+        }
+        sunrise = calc(true); sunset = calc(false)
+    }
+
+    private fun updateNight() {
+        val cfg = Config.obj(this)
+        val mode = cfg.optString("nightMode", "auto")
+        val cal = Calendar.getInstance()
+        val hour = cal.get(Calendar.HOUR_OF_DAY) + cal.get(Calendar.MINUTE) / 60.0
+        val auto = if (lat != 0.0 || lon != 0.0) {
+            val day = cal.get(Calendar.DAY_OF_YEAR)
+            if (day != sunDay) { sunDay = day; sunTimes(day, lat, lon) }
+            hour < sunrise || hour > sunset
+        } else (hour < 7.5 || hour > 20.5)
+        val on = when (mode) { "night" -> true; "day" -> false; else -> auto }
+        val dim = cfg.optInt("nightDim", 0)
+        if (dim in 1..100 && Settings.System.canWrite(this)) {
+            try {
+                if (on && !dimApplied) {
+                    brightBefore = Settings.System.getInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS)
+                    Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, (dim * 255 / 100).coerceIn(20, 255))
+                    dimApplied = true
+                } else if (!on && dimApplied) {
+                    if (brightBefore in 20..255) Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, brightBefore)
+                    dimApplied = false
+                }
+            } catch (e: Exception) { }
+        } else if (dimApplied) {
+            try {
+                if (brightBefore in 20..255) Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, brightBefore)
+            } catch (e: Exception) { }
+            dimApplied = false
+        }
+        nightOn = on
+    }
+
+    private fun usageTop(): String = try {
+        val usm = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+        val now = System.currentTimeMillis()
+        val ev = usm.queryEvents(now - 4000, now)
+        var out = ""; val e = UsageEvents.Event()
+        while (ev.hasNextEvent()) { ev.getNextEvent(e); if (e.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND) out = e.packageName }
+        out
+    } catch (e: Exception) { "" }
 
     private fun checkReturn() {
         val cfg = Config.obj(this)
@@ -130,22 +234,14 @@ class DataService : Service() {
         if (top.isBlank()) return
         if (top == packageName) { lastLaunched = null; return }
         val isHome = top == homePkg || top.contains("launcher") || top.contains("com.teyes.ui")
-        val gone = top != launched && isHome
-        if (gone) {
-            lastLaunched = null
-            Hub.activity?.bringToFront() ?: try {
-                startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            } catch (e: Exception) { }
-        }
+        if (top != launched && isHome) { lastLaunched = null; bring() }
     }
-
-    private fun am() = getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
     private fun sessions(): List<MediaController> {
         if (!FlowNotificationListener.connected) return emptyList()
         return try {
-            val msm = getSystemService(Context.MEDIA_SESSION_SERVICE) as MediaSessionManager
-            msm.getActiveSessions(ComponentName(this, FlowNotificationListener::class.java))
+            (getSystemService(Context.MEDIA_SESSION_SERVICE) as MediaSessionManager)
+                .getActiveSessions(ComponentName(this, FlowNotificationListener::class.java))
         } catch (e: Exception) { emptyList() }
     }
 
@@ -154,16 +250,15 @@ class DataService : Service() {
         return l.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: l.firstOrNull()
     }
 
-    private fun detectSource(mediaActive: Boolean, mode: Int, sessPkg: String): String {
+    private fun detectSource(active: Boolean, mode: Int, sessPkg: String): String {
         if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION ||
             FlowNotificationListener.callActive) return "phone"
         val p = (sessPkg.ifBlank { FlowNotificationListener.mediaPkg }).lowercase()
         if (p.isNotBlank()) {
-            if (RADIO.any { p.contains(it) }) return "radio"
-            if (BT.any { p.contains(it) }) return "bt"
-            if (MUSIC.any { p.contains(it) }) return "music"
+            if (p.contains("radio") || p.contains("fm") || p.contains("tuner")) return "radio"
+            if (p.contains("bluetooth") || p.contains(".bt") || p.contains("a2dp")) return "bt"
+            if (p.contains("music") || p.contains("player")) return "music"
         }
-        if (mediaActive) return lastSource
         return lastSource
     }
 
@@ -173,9 +268,8 @@ class DataService : Service() {
         val mode = audio.mode
         val active = audio.isMusicActive
         val c = pick()
-        val sessPkg = c?.packageName ?: ""
-        val source = detectSource(active, mode, sessPkg)
-        if (source != "idle") lastSource = source
+        val source = detectSource(active, mode, c?.packageName ?: "")
+        lastSource = source
 
         val o = JSONObject()
         o.put("speed", Math.round(speed))
@@ -190,17 +284,23 @@ class DataService : Service() {
         call.put("name", FlowNotificationListener.callName)
         call.put("text", FlowNotificationListener.callText)
         o.put("call", call)
+        val rad = JSONObject()
+        rad.put("active", FlowNotificationListener.radarActive)
+        rad.put("dist", FlowNotificationListener.radarDist)
+        rad.put("limit", FlowNotificationListener.radarLimit)
+        rad.put("type", FlowNotificationListener.radarType)
+        rad.put("text", FlowNotificationListener.radarText)
+        rad.put("stamp", FlowNotificationListener.radarStamp)
+        o.put("radar", rad)
+        o.put("night", nightOn)
+        o.put("sunrise", String.format("%.2f", sunrise))
+        o.put("sunset", String.format("%.2f", sunset))
 
         val m = JSONObject()
-        var title = ""
-        var artist = ""
-        var pos = 0L
-        var dur = 0L
+        var title = ""; var artist = ""; var pos = 0L; var dur = 0L
         var playing = active || mode == AudioManager.MODE_IN_CALL
-        var art = ""
         if (c != null) {
-            val md = c.metadata
-            val st = c.playbackState
+            val md = c.metadata; val st = c.playbackState
             title = md?.getString(android.media.MediaMetadata.METADATA_KEY_TITLE) ?: ""
             artist = md?.getString(android.media.MediaMetadata.METADATA_KEY_ARTIST) ?: ""
             dur = md?.getLong(android.media.MediaMetadata.METADATA_KEY_DURATION) ?: 0L
@@ -208,14 +308,13 @@ class DataService : Service() {
             if (st != null) playing = st.state == PlaybackState.STATE_PLAYING
             val bmp = md?.getBitmap(android.media.MediaMetadata.METADATA_KEY_ALBUM_ART)
                 ?: md?.getBitmap(android.media.MediaMetadata.METADATA_KEY_ART)
-            if (bmp != null && (title != lastArtTitle)) {
+            if (bmp != null && title != lastArtTitle) {
                 lastArtTitle = title
                 val small = Bitmap.createScaledBitmap(bmp, 112, 112, true)
                 val bs = ByteArrayOutputStream()
                 small.compress(Bitmap.CompressFormat.JPEG, 72, bs)
                 lastArt = Base64.encodeToString(bs.toByteArray(), Base64.NO_WRAP)
             }
-            art = lastArt
         }
         if (title.isBlank() && FlowNotificationListener.mediaTitle.isNotBlank()) {
             title = FlowNotificationListener.mediaTitle
@@ -223,10 +322,8 @@ class DataService : Service() {
             if (FlowNotificationListener.mediaPlaying) playing = true
         }
         m.put("title", title); m.put("artist", artist); m.put("pos", pos); m.put("dur", dur)
-        m.put("playing", playing); m.put("art", art); m.put("source", source)
-        m.put("live", dur <= 0)
-        o.put("media", m)
-        o.put("source", source)
+        m.put("playing", playing); m.put("art", lastArt); m.put("source", source); m.put("live", dur <= 0)
+        o.put("media", m); o.put("source", source)
 
         val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
         o.put("vol", audio.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / max)
@@ -239,9 +336,6 @@ class DataService : Service() {
         a.runOnUiThread { a.webView()?.evaluateJavascript("window.TeyesFlow && TeyesFlow.push($s)", null) }
     }
 
-    private var lastArt = ""
-    private var lastArtTitle = ""
-
     fun media(cmd: String) {
         val c = pick()
         var handled = false
@@ -250,8 +344,9 @@ class DataService : Service() {
                 when (cmd) {
                     "next" -> c.transportControls.skipToNext()
                     "prev" -> c.transportControls.skipToPrevious()
-                    "playpause" -> if (c.playbackState?.state == PlaybackState.STATE_PLAYING)
-                        c.transportControls.pause() else c.transportControls.play()
+                    "playpause" -> if (c.playbackState?.state == PlaybackState.STATE_PLAYING) {
+                        c.transportControls.pause(); musicWasPlaying = false
+                    } else c.transportControls.play()
                 }
                 handled = true
             } catch (e: Exception) { }
@@ -264,6 +359,7 @@ class DataService : Service() {
             }
             try {
                 val audio = am()
+                if (cmd == "playpause" && audio.isMusicActive) musicWasPlaying = false
                 audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
                 audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
             } catch (e: Exception) { }
@@ -272,14 +368,12 @@ class DataService : Service() {
     }
 
     fun setVolume(pct: Int) {
-        val audio = am()
-        val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        val audio = am(); val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
         audio.setStreamVolume(AudioManager.STREAM_MUSIC, (pct * max / 100).coerceIn(0, max), 0)
         lastPushed = ""
     }
     fun toggleMute() {
-        am().adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, 0)
-        lastPushed = ""
+        am().adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, 0); lastPushed = ""
     }
     fun setBrightness(pct: Int): Boolean {
         if (!Settings.System.canWrite(this)) return false
@@ -300,6 +394,9 @@ class DataService : Service() {
     override fun onDestroy() {
         Hub.service = null
         handler.removeCallbacksAndMessages(null)
+        if (dimApplied && brightBefore in 20..255) {
+            try { Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, brightBefore) } catch (e: Exception) { }
+        }
         try { (getSystemService(Context.LOCATION_SERVICE) as LocationManager).removeUpdates(locListener) } catch (e: Exception) { }
         super.onDestroy()
     }
