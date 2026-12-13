@@ -1,6 +1,5 @@
 package ru.teyesflow
 
-import android.Manifest
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -29,24 +28,16 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun setConfig(json: String) {
         Config.set(a, json); Hub.main.post { Hub.service?.applyConfig() }
     }
-
+    @JavascriptInterface fun ready() { Hub.main.post { Hub.service?.forcePush() } }
     @JavascriptInterface fun tick() { Hub.main.post { a.beep("tick") } }
     @JavascriptInterface fun soft() { Hub.main.post { a.beep("soft") } }
     @JavascriptInterface fun alert() { Hub.main.post { a.beep("alert") } }
-    @JavascriptInterface fun armResume() { Hub.main.post { Hub.service?.armResume(3000) } }
+    @JavascriptInterface fun armResume() { Hub.main.post { Hub.service?.armResume(6000) } }
     @JavascriptInterface fun dismissRadar() {
         Hub.main.post {
             FlowNotificationListener.radarActive = false
-            Hub.service?.onRadarFinished()
-            Hub.service?.push()
+            Hub.service?.onRadarFinished(); Hub.service?.forcePush()
         }
-    }
-
-    @JavascriptInterface fun deviceInfo(): String {
-        val o = JSONObject()
-        o.put("model", Build.MODEL ?: ""); o.put("sdk", Build.VERSION.SDK_INT)
-        o.put("w", a.resources.displayMetrics.widthPixels); o.put("h", a.resources.displayMetrics.heightPixels)
-        return o.toString()
     }
 
     @JavascriptInterface fun getInstalledApps(): String {
@@ -61,8 +52,8 @@ class Bridge(private val a: MainActivity) {
                 val launchable = pm.getLaunchIntentForPackage(pkg) != null
                 val interesting = pkg.contains("teyes") || pkg.contains("radio") || pkg.contains("music") ||
                     pkg.contains("video") || pkg.contains("bluetooth") || pkg.contains("bt") ||
-                    pkg.contains("navi") || pkg.contains("weather") || pkg.contains("player") ||
-                    pkg.contains("radar") || pkg.contains("strelka") || pkg.contains("cam")
+                    pkg.contains("navi") || pkg.contains("player") || pkg.contains("radar") ||
+                    pkg.contains("strelka") || pkg.contains("cam")
                 if (!launchable && !interesting) continue
                 val label = try { pm.getApplicationLabel(ai).toString() } catch (e: Exception) { pkg }
                 if (label.isBlank()) continue
@@ -98,22 +89,12 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun setVolume(pct: Int) { Hub.main.post { Hub.service?.setVolume(pct) } }
     @JavascriptInterface fun toggleMute() { Hub.main.post { Hub.service?.toggleMute() } }
     @JavascriptInterface fun setBrightness(pct: Int): Boolean = Hub.service?.setBrightness(pct) ?: false
-    @JavascriptInterface fun closeApp() { Hub.main.post { a.finish() } }
     @JavascriptInterface fun permStatus(): String = a.statusJson().toString()
     @JavascriptInterface fun requestOverlay() { a.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + a.packageName))) }
     @JavascriptInterface fun requestNotif() { a.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
     @JavascriptInterface fun requestAccessibility() { a.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-    @JavascriptInterface fun requestLocation() {
-        val p = mutableListOf(Manifest.permission.ACCESS_FINE_LOCATION)
-        if (Build.VERSION.SDK_INT >= 33) p.add(Manifest.permission.POST_NOTIFICATIONS)
-        a.requestPermissions(p.toTypedArray(), 7)
-    }
-    @JavascriptInterface fun requestStorage() {
-        val p = if (Build.VERSION.SDK_INT >= 33)
-            arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_AUDIO)
-        else arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
-        a.requestPermissions(p, 8)
-    }
+    @JavascriptInterface fun requestStorage() { Hub.main.post { a.requestStorageSmart() } }
+    @JavascriptInterface fun requestLocation() { Hub.main.post { a.requestLocationSmart() } }
     @JavascriptInterface fun requestWrite() { a.startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + a.packageName))) }
     @JavascriptInterface fun openBattery() { a.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
     @JavascriptInterface fun openAppInfo() { a.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.packageName))) }
@@ -146,13 +127,16 @@ class Bridge(private val a: MainActivity) {
                 if (f != null) add(File(f.absolutePath.substringBefore("/Android/")), "Накопитель")
             }
         } catch (e: Exception) { }
-        add(File("/sdcard"), "sdcard"); add(a.filesDir, "Папка приложения")
+        add(File("/sdcard"), "sdcard")
+        add(a.getExternalFilesDir(null), "Папка приложения")
+        add(a.filesDir, "Внутренняя память")
         return arr.toString()
     }
 
     @JavascriptInterface fun listDir(path: String, kind: String): String {
         val o = JSONObject(); val dir = File(path)
         o.put("path", dir.absolutePath); o.put("parent", dir.parentFile?.absolutePath ?: "")
+        o.put("storage", a.hasStorage())
         val entries = JSONArray()
         try {
             val files = dir.listFiles()?.toList() ?: emptyList()
