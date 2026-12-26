@@ -12,7 +12,7 @@ body.hasbg{background-size:cover;background-position:center}
 #warm{position:fixed;inset:0;z-index:90;pointer-events:none;background:linear-gradient(180deg,rgb(255 138 40/.5),rgb(255 96 20/.5));opacity:var(--warm);mix-blend-mode:multiply;transition:opacity .5s}
 #scrim{position:fixed;inset:0;z-index:91;pointer-events:none;background:#000;opacity:var(--scrim);transition:opacity .5s}
 svg{display:block}.hide{display:none!important}
-::-webkit-scrollbar{width:9px}::-webkit-scrollbar-track{background:var(--bg1)}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--acc),var(--acc2));border-radius:6px;border:2px solid var(--bg1)}::-webkit-scrollbar-thumb:hover{background:var(--acc)}
+::-webkit-scrollbar{width:9px}::-webkit-scrollbar-track{background:var(--bg1);border-radius:6px}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--acc),var(--acc2));border-radius:6px;border:2px solid var(--bg1)}::-webkit-scrollbar-thumb:hover{background:var(--acc)}
 #splash{position:fixed;inset:0;z-index:200;background:var(--bg0);display:grid;place-items:center;animation:so .35s ease .45s forwards}
 #splash .ring{width:74px;height:74px;border-radius:20px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
 #splash .ring svg{width:38px;height:38px;stroke:#0a0f1c}#splash p{position:absolute;margin-top:130px;font-size:11px;font-weight:800;letter-spacing:.3em;color:var(--dim)}
@@ -81,11 +81,11 @@ body.night .nav-arrow{background:rgb(255 160 60/.14);border-color:rgb(255 160 60
 .mu-btn{width:clamp(30px,4.8vh,40px);height:clamp(30px,4.8vh,40px);border-radius:50%;border:1px solid rgb(255 255 255/.12);background:rgb(255 255 255/.06);color:var(--mut);cursor:pointer;display:grid;place-items:center}
 .mu-btn:active{transform:scale(.9)}.mu-btn svg{width:clamp(12px,1.9vh,16px);height:clamp(12px,1.9vh,16px)}
 .mu-btn.play{width:clamp(38px,6.2vh,52px);height:clamp(38px,6.2vh,52px);background:var(--magenta);border-color:var(--magenta);color:#0a0f1c;box-shadow:0 0 18px rgb(255 79 216/.35)}.mu-btn.play svg{width:clamp(16px,2.6vh,22px);height:clamp(16px,2.6vh,22px)}
-.grid{flex:1;min-height:0;display:grid;gap:clamp(8px,1vw,15px);justify-content:center;align-content:center}
+.grid{flex:1;min-height:0;display:grid;gap:clamp(8px,1vw,15px);justify-content:center;align-content:center;overflow-y:hidden;scrollbar-gutter:stable;padding-right:2px}
 .tile{width:100%;height:100%;background:linear-gradient(180deg,rgb(255 255 255/.06),rgb(255 255 255/.03));border:1px solid rgb(255 255 255/.1);border-radius:20px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.2vh,13px);cursor:pointer;color:var(--ink);min-height:0;overflow:hidden;transition:transform .12s,border-color .12s,box-shadow .12s}
 .tile:active{transform:scale(.95);border-color:var(--tc);box-shadow:0 0 22px rgb(255 176 32/.18)}
-.tile .ti{width:46%;height:46%;max-width:78px;max-height:78px;flex:none;border-radius:22%;display:grid;place-items:center;background:var(--tc);box-shadow:0 6px 18px rgb(0 0 0/.4);font-size:clamp(18px,3.4vh,32px);font-weight:800;color:#0a0f1c;overflow:hidden}
-.tile .ti svg{width:56%;height:56%;stroke:#0a0f1c}.tile .ti img{width:78%;height:78%;object-fit:contain}
+.tile .ti{width:46%;height:46%;max-width:82px;max-height:82px;flex:none;border-radius:22%;display:grid;place-items:center;background:var(--tc);box-shadow:0 6px 18px rgb(0 0 0/.4);font-size:clamp(18px,3.4vh,32px);font-weight:800;color:#0a0f1c;overflow:hidden}
+.tile .ti svg{width:56%;height:56%;stroke:#0a0f1c}.tile .ti img{width:80%;height:80%;object-fit:contain;border-radius:18%}
 .tile span{font-size:clamp(11px,1.9vh,16px);font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96%}
 .dock{flex:none;border-top:1px solid var(--line);padding-top:clamp(5px,.8vh,10px);display:flex;gap:clamp(6px,.9vw,12px);align-items:center;flex-wrap:wrap}
 .dock .group{display:flex;align-items:center;gap:8px;flex:1;min-width:120px}.dock svg{width:19px;height:19px;stroke:var(--mut);flex:none}
@@ -181,7 +181,7 @@ body.tiny .ck-date,body.tiny .ck-loc,body.tiny .nav-meta{display:none}
   <div class="scard"><h2>Разрешения</h2><div class="prow"><span class="pdot" id="dOverlay"></span><div class="pn"><b>Поверх других приложений</b><span>автозапуск и возврат</span></div><button class="pbtn" data-req="overlay">Открыть</button></div><div class="prow"><span class="pdot" id="dNotif"></span><div class="pn"><b>Доступ к уведомлениям</b><span>навигация, плеер, антирадар, вызовы</span></div><button class="pbtn" data-req="notif">Открыть</button></div><div class="prow"><span class="pdot" id="dAcc"></span><div class="pn"><b>Спец. возможности</b><span>не нужны, если панель — лаунчер</span></div><button class="pbtn" data-req="accessibility">Открыть</button></div><div class="prow"><span class="pdot" id="dStorage"></span><div class="pn"><b>Память устройства</b><span>обои и приветствие</span></div><button class="pbtn" data-req="storage">Открыть</button></div><div class="prow"><span class="pdot" id="dLoc"></span><div class="pn"><b>Местоположение</b><span>скорость и закат</span></div><button class="pbtn" data-req="location">Открыть</button></div><div class="prow"><span class="pdot" id="dWrite"></span><div class="pn"><b>Изменение системных настроек</b><span>яркость</span></div><button class="pbtn" data-req="write">Открыть</button></div><div class="prow"><span class="pdot ok"></span><div class="pn"><b>Автозапуск в настройках магнитолы</b><span>белый список Teyes</span></div><button class="pbtn" data-req="autostart">Открыть</button></div></div>
   <div class="scard"><h2>Приложения кнопок</h2><div id="srcRows"></div><div class="srow"><button class="big-btn ghost" id="refreshApps" style="margin:8px 0 0">Обновить список приложений</button></div></div>
   <div class="scard"><h2>Автозапуск приложений</h2><div class="chips" id="autoChips"></div><div class="srow"><button class="big-btn" id="addAuto" style="margin:9px 0 0">+ Добавить в автозапуск</button></div></div>
-  <div class="scard"><h2>Плитки главного экрана</h2><div id="orderList"></div><div class="srow"><button class="big-btn" id="addApp" style="margin:9px 0 0">+ Добавить приложение</button></div><div class="hint">Порядок: тяни за ручку или жми стрелки. Плитки всегда квадратные — размер подстраивается под экран.</div></div>
+  <div class="scard"><h2>Плитки главного экрана</h2><div id="orderList"></div><div class="srow"><button class="big-btn" id="addApp" style="margin:9px 0 0">+ Добавить приложение</button></div><div class="hint">Размер плиток постоянный. Новые приложения переносятся на следующий ряд, а не уменьшают остальные. Порядок: тяни за ручку или жми стрелки.</div></div>
   <div class="scard"><h2>Фон и приветствие</h2><div class="srow"><button class="big-btn ghost" id="bgPick" style="margin:0">Выбрать обои</button><button class="big-btn ghost" id="bgClear" style="margin:0">Сбросить фон</button></div><div class="srow"><label>Голосовое приветствие при входе</label><button class="sw" id="swGreet" role="switch" aria-checked="true"><span class="knob"></span></button></div><div class="srow"><button class="big-btn ghost" id="greetPick" style="margin:0">Выбрать аудио</button><button class="big-btn ghost" id="greetClear" style="margin:0">Убрать аудио</button></div></div>
   <div class="scard"><h2>Стиль</h2><div class="srow"><label>Акцент</label><div class="swatches"><button class="swatch" data-accent="amber" aria-pressed="true"></button><button class="swatch" data-accent="cyan" aria-pressed="false"></button><button class="swatch" data-accent="magenta" aria-pressed="false"></button><button class="swatch" data-accent="lime" aria-pressed="false"></button></div></div></div>
   <div class="scard"><h2>Безопасность</h2><div class="safe"><span>Без root</span><span>Лаунчер обратим</span><span>Не забирает аудифокус</span><span id="devTag">SPRO Plus</span></div><button class="big-btn" id="resetBtn" style="margin-top:12px">Сброс настроек</button><button class="big-btn danger" id="uninstallBtn">Страница приложения (удалить)</button></div>
@@ -203,7 +203,24 @@ let CFG=JSON.parse(JSON.stringify(DEF));let MED={playing:false,pos:0,dur:0,ts:0,
 let NIGHT=false,volDrag=false,brDrag=false,APPS=[],APP_MAP={},pickerMode='tile',pickerKey='',ORDER_MAP={};let FB={kind:'image',path:'',parent:'',roots:[],storage:false};let radarShown=0,radarTest=0;
 const click=()=>{if(CFG.sound&&B)B.tick()};const soft=()=>{if(CFG.sound&&B)B.soft()};
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.orow,.tile'))e.preventDefault()});
-function layoutTiles(){const g=$('grid');if(!g)return;const n=g.children.length;if(!n)return;const cs=getComputedStyle(g);const gap=parseFloat(cs.columnGap)||12;const w=g.clientWidth,h=g.clientHeight;if(w<20||h<20){requestAnimationFrame(layoutTiles);return}let rows=1,per=n;if(n>9){rows=2;per=Math.ceil(n/2)}let size=Math.min((w-(per-1)*gap)/per,(h-(rows-1)*gap)/rows);size=Math.max(74,Math.floor(size));g.style.gridTemplateColumns='repeat('+per+','+size+'px)';g.style.gridAutoRows=size+'px'}
+function layoutTiles(){
+  const g=$('grid');if(!g)return;
+  const n=g.children.length;if(!n)return;
+  const cs=getComputedStyle(g);const gap=parseFloat(cs.columnGap)||12;
+  const w=g.clientWidth-12,h=g.clientHeight;
+  if(w<40||h<40){requestAnimationFrame(layoutTiles);return}
+  const REF=7;
+  let size=Math.min((w-(REF-1)*gap)/REF,(h-gap)/2);
+  size=Math.max(84,Math.floor(size));
+  const per=Math.max(1,Math.floor((w+gap)/(size+gap)));
+  const rows=Math.ceil(n/per);
+  const need=rows*size+(rows-1)*gap;
+  const scroll=need>h+1;
+  g.style.gridTemplateColumns='repeat('+per+','+size+'px)';
+  g.style.gridAutoRows=size+'px';
+  g.style.overflowY=scroll?'auto':'hidden';
+  g.style.alignContent=scroll?'start':'center';
+}
 function fit(){const w=innerWidth,h=innerHeight;document.body.classList.toggle('compact',w<960||h<560);document.body.classList.toggle('stacked',w<780);document.body.classList.toggle('tiny',h<400);layoutTiles()}
 addEventListener('resize',fit);
 function loadCfg(){try{if(B)CFG=Object.assign(CFG,JSON.parse(B.getConfig()))}catch(e){}CFG.pkg=Object.assign({},DEF.pkg,CFG.pkg||{});if(!Array.isArray(CFG.shortcuts)||!CFG.shortcuts.length)CFG.shortcuts=DEFAULT_SHORTCUTS.slice();CFG.shortcuts=CFG.shortcuts.filter(x=>typeof x==='string'?(x!=='phone'&&x!=='weather'):true);if(!Array.isArray(CFG.autoApps))CFG.autoApps=[];if(!CFG.shortcuts.some(e=>typeof e==='string'?e==='radar':/radar|antiradar|strelka/i.test(e.pkg||'')))CFG.shortcuts.splice(Math.min(4,CFG.shortcuts.length),0,'radar');renderCfg()}
