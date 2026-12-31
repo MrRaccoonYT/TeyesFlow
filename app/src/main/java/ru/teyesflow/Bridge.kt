@@ -34,6 +34,11 @@ class Bridge(private val a: MainActivity) {
         Hub.main.post { FlowNotificationListener.radarActive = false; Hub.service?.onRadarFinished(); Hub.service?.forcePush() }
     }
 
+    @JavascriptInterface fun carStatus(): String = CarBus.status().toString()
+    @JavascriptInterface fun canLog(): String = CarBus.logJson()
+    @JavascriptInterface fun canClear() { CarBus.clear(); Hub.main.post { Hub.service?.forcePush() } }
+    @JavascriptInterface fun canWatch(action: String) { CarBus.watch(action) }
+
     @JavascriptInterface fun getInstalledApps(): String {
         appsCache?.let { return it }
         val pm = a.packageManager
