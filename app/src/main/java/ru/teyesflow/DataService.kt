@@ -61,6 +61,7 @@ class DataService : Service() {
     override fun onCreate() {
         super.onCreate()
         Hub.service = this
+        CarBus.start(this)
         val ch = NotificationChannel("data", "TEYES FLOW", NotificationManager.IMPORTANCE_MIN)
         (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(ch)
         val open = PendingIntent.getActivity(this, 2, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
@@ -70,8 +71,7 @@ class DataService : Service() {
             .setContentText("панель активна")
             .setContentIntent(open).setOngoing(true).build())
         homePkg = try {
-            packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
-                ?.activityInfo?.packageName ?: ""
+            packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)?.activityInfo?.packageName ?: ""
         } catch (e: Exception) { "" }
         startGps(); handler.post(tick)
     }
@@ -89,6 +89,7 @@ class DataService : Service() {
     }
 
     private fun bring() {
+        if (CarBus.reverse) return
         Hub.activity?.bringToFront() ?: try {
             startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: Exception) {}
@@ -126,8 +127,7 @@ class DataService : Service() {
     }
 
     private fun detectSource(active: Boolean, mode: Int, sessPkg: String): String {
-        if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION ||
-            FlowNotificationListener.callActive) return "phone"
+        if (mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION || FlowNotificationListener.callActive) return "phone"
         val s = classify(sessPkg)
         if (s.isNotEmpty()) return s
         val hint = classify(topPkg.ifBlank { lastLaunched ?: "" })
@@ -156,7 +156,8 @@ class DataService : Service() {
         val st = pick()?.playbackState?.state
         if (st == PlaybackState.STATE_PAUSED) { musicWasPlaying = false; return }
         if (!cfg.optBoolean("resumeAudio", true) || !musicWasPlaying || now < suppressResumeUntil) return
-        if (FlowNotificationListener.callActive || radar || now > resumeArmedUntil || now - lastMusicSeen < 700) return
+        if (FlowNotificationListener.callActive || radar || CarBus.reverse) return
+        if (now > resumeArmedUntil || now - lastMusicSeen < 700) return
         if (resumeAttempts >= 4 || now - lastResume < 1500) return
         resumeAttempts++; lastResume = now; sendPlay()
     }
@@ -172,8 +173,7 @@ class DataService : Service() {
             ra = (ra + 360) % 360
             ra += (Math.floor(l / 90) * 90 - Math.floor(ra / 90) * 90); ra /= 15.0
             val sinDec = 0.39782 * Math.sin(Math.toRadians(l)); val cosDec = Math.cos(Math.asin(sinDec))
-            val cosH = (Math.cos(Math.toRadians(90.833)) - sinDec * Math.sin(Math.toRadians(la))) /
-                (cosDec * Math.cos(Math.toRadians(la)))
+            val cosH = (Math.cos(Math.toRadians(90.833)) - sinDec * Math.sin(Math.toRadians(la))) / (cosDec * Math.cos(Math.toRadians(la)))
             if (cosH > 1 || cosH < -1) return if (rising) 6.0 else 21.0
             var h = if (rising) 360 - Math.toDegrees(Math.acos(cosH)) else Math.toDegrees(Math.acos(cosH))
             h /= 15.0
@@ -224,6 +224,7 @@ class DataService : Service() {
     } catch (e: Exception) { "" }
 
     private fun checkReturn() {
+        if (CarBus.reverse) return
         val cfg = Config.obj(this)
         if (!cfg.optBoolean("returnHome", true) || System.currentTimeMillis() < suppressUntil) return
         val launched = lastLaunched ?: return
@@ -258,6 +259,7 @@ class DataService : Service() {
         o.put("speed", Math.round(speed))
         o.put("gps", System.currentTimeMillis() - lastLoc < 5000)
         o.put("bt", btConnected())
+        o.put("car", CarBus.status())
         val nav = JSONObject()
         nav.put("active", FlowNotificationListener.navActive)
         nav.put("title", FlowNotificationListener.navTitle)
@@ -290,8 +292,7 @@ class DataService : Service() {
             dur = md?.getLong(android.media.MediaMetadata.METADATA_KEY_DURATION) ?: 0L
             pos = st?.position ?: 0L
             if (st != null) playing = st.state == PlaybackState.STATE_PLAYING
-            val bmp = md?.getBitmap(android.media.MediaMetadata.METADATA_KEY_ALBUM_ART)
-                ?: md?.getBitmap(android.media.MediaMetadata.METADATA_KEY_ART)
+            val bmp = md?.getBitmap(android.media.MediaMetadata.METADATA_KEY_ALBUM_ART) ?: md?.getBitmap(android.media.MediaMetadata.METADATA_KEY_ART)
             if (bmp != null && title != lastArtTitle) {
                 lastArtTitle = title
                 val small = Bitmap.createScaledBitmap(bmp, 112, 112, true)
@@ -345,15 +346,19 @@ class DataService : Service() {
         } catch (e: Exception) {}
     }
 
+    fun nudgeVolume(delta: Int) {
+        val audio = am(); val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        val cur = audio.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / max
+        setVolume((cur + delta).coerceIn(0, 100))
+    }
+
     fun setVolume(pct: Int) {
         val audio = am(); val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
         audio.setStreamVolume(AudioManager.STREAM_MUSIC, (pct * max / 100).coerceIn(0, max), 0)
         lastPushed = ""
     }
 
-    fun toggleMute() {
-        am().adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, 0); lastPushed = ""
-    }
+    fun toggleMute() { am().adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, 0); lastPushed = "" }
 
     fun setBrightness(pct: Int): Boolean {
         if (!Settings.System.canWrite(this)) return false
