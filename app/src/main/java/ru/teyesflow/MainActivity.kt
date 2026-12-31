@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -68,12 +69,43 @@ class MainActivity : Activity() {
         }
         setContentView(web)
         Hub.activity = this
+        CarBus.start(this)
         web.loadUrl("file:///android_asset/launcher.html")
         try { startForegroundService(Intent(this, DataService::class.java)) } catch (e: Exception) {}
         initSounds()
     }
 
-    /* ---------- разрешения: спрашиваем сами при первом входе ---------- */
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (CarBus.reverse && keyCode != KeyEvent.KEYCODE_VOLUME_UP && keyCode != KeyEvent.KEYCODE_VOLUME_DOWN) {
+            return super.onKeyDown(keyCode, event)
+        }
+        when (keyCode) {
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK,
+            KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE -> { Hub.service?.media("playpause"); return true }
+            KeyEvent.KEYCODE_MEDIA_NEXT -> { Hub.service?.media("next"); return true }
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { Hub.service?.media("prev"); return true }
+            KeyEvent.KEYCODE_VOLUME_UP -> { Hub.service?.nudgeVolume(5); return true }
+            KeyEvent.KEYCODE_VOLUME_DOWN -> { Hub.service?.nudgeVolume(-5); return true }
+            KeyEvent.KEYCODE_VOLUME_MUTE -> { Hub.service?.toggleMute(); return true }
+            KeyEvent.KEYCODE_VOICE_ASSIST, KeyEvent.KEYCODE_SEARCH -> { openAssistant(); return true }
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
+        when (keyCode) {
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY,
+            KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+            KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE,
+            KeyEvent.KEYCODE_VOICE_ASSIST, KeyEvent.KEYCODE_SEARCH -> return true
+        }
+        return super.onKeyUp(keyCode, event)
+    }
+
+    private fun openAssistant() {
+        try { startActivity(Intent(Intent.ACTION_VOICE_COMMAND).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        catch (e: Exception) { Toast.makeText(this, "Голосовой ассистент не найден", Toast.LENGTH_SHORT).show() }
+    }
 
     private fun granted(p: String): Boolean =
         try { checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED } catch (e: Exception) { false }
@@ -94,8 +126,7 @@ class MainActivity : Activity() {
         if (need.isNotEmpty()) try { requestPermissions(need.toTypedArray(), 9) } catch (e: Exception) {}
     }
 
-    fun hasBluetooth(): Boolean =
-        Build.VERSION.SDK_INT < 31 || granted(android.Manifest.permission.BLUETOOTH_CONNECT)
+    fun hasBluetooth(): Boolean = Build.VERSION.SDK_INT < 31 || granted(android.Manifest.permission.BLUETOOTH_CONNECT)
 
     fun requestBluetoothSmart() {
         if (Build.VERSION.SDK_INT >= 31 && !hasBluetooth()) {
@@ -107,9 +138,7 @@ class MainActivity : Activity() {
     }
 
     private fun hasMediaPerms(): Boolean =
-        Build.VERSION.SDK_INT >= 33 &&
-            granted(android.Manifest.permission.READ_MEDIA_IMAGES) &&
-            granted(android.Manifest.permission.READ_MEDIA_AUDIO)
+        Build.VERSION.SDK_INT >= 33 && granted(android.Manifest.permission.READ_MEDIA_IMAGES) && granted(android.Manifest.permission.READ_MEDIA_AUDIO)
 
     fun hasStorage(): Boolean = try {
         when {
@@ -122,15 +151,11 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 30) {
             if (!Environment.isExternalStorageManager()) {
                 try {
-                    startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     Toast.makeText(this, "Включи «Доступ ко всем файлам» и вернись назад", Toast.LENGTH_LONG).show()
                     return
                 } catch (e: Exception) {}
-                try {
-                    startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    return
-                } catch (e: Exception) {}
+                try { startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return } catch (e: Exception) {}
             }
             if (Build.VERSION.SDK_INT >= 33 && !hasMediaPerms()) {
                 try { requestPermissions(arrayOf(android.Manifest.permission.READ_MEDIA_IMAGES, android.Manifest.permission.READ_MEDIA_AUDIO), 8) } catch (e: Exception) {}
@@ -155,8 +180,7 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33 && !accHintShown) {
             accHintShown = true
             Toast.makeText(this, "Если тумблер серый: меню ⋮ вверху → «Разрешить ограниченные настройки». Потом нажми «Открыть» ещё раз.", Toast.LENGTH_LONG).show()
-            openAppDetails(null)
-            return
+            openAppDetails(null); return
         }
         try { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
     }
@@ -173,19 +197,12 @@ class MainActivity : Activity() {
 
     private fun openAppDetails(msg: String?) {
         if (msg != null) Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-        try {
-            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch (e: Exception) {}
+        try { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
     }
-
-    /* ---------- звук панели: сонификация, аудифокус не занимаем ---------- */
 
     private fun initSounds() {
         try {
-            val attrs = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+            val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
             pool = SoundPool.Builder().setMaxStreams(2).setAudioAttributes(attrs).build()
             sounds["tick"] = pool!!.load(wav(1180.0, 26, 0.20).absolutePath, 1)
             sounds["soft"] = pool!!.load(wav(720.0, 40, 0.16).absolutePath, 1)
@@ -231,9 +248,7 @@ class MainActivity : Activity() {
         try {
             greetPlayer?.release()
             val mp = MediaPlayer()
-            mp.setAudioAttributes(AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
             val f = File(filesDir, "greet.mp3")
             if (f.exists()) mp.setDataSource(f.path)
             else { val afd = assets.openFd("greet.mp3"); mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length); afd.close() }
@@ -242,8 +257,6 @@ class MainActivity : Activity() {
             mp.prepare(); mp.start(); greetPlayer = mp
         } catch (e: Exception) {}
     }
-
-    /* ---------- запуск приложений ---------- */
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent); pushStatus(); Hub.service?.forcePush(); Hub.service?.armResume(2500)
@@ -320,18 +333,14 @@ class MainActivity : Activity() {
     } catch (e: Exception) { null }
 
     fun isDefaultHome(): Boolean = try {
-        packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
-            ?.activityInfo?.packageName == packageName
+        packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)?.activityInfo?.packageName == packageName
     } catch (e: Exception) { false }
 
     fun goStock() {
         Hub.service?.suppressReturn(60000)
         val pkg = stockHomePkg()
         if (pkg != null) {
-            try {
-                startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(pkg)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            } catch (e: Exception) {}
+            try { startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
         } else Toast.makeText(this, "Штатный лаунчер не найден", Toast.LENGTH_SHORT).show()
     }
 
@@ -341,10 +350,8 @@ class MainActivity : Activity() {
     }
 
     fun bringToFront() {
-        try {
-            startActivity(Intent(this, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
-        } catch (e: Exception) {}
+        if (CarBus.reverse) return
+        try { startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) } catch (e: Exception) {}
     }
 
     fun statusJson(): JSONObject {
@@ -362,6 +369,7 @@ class MainActivity : Activity() {
         o.put("defaultHome", isDefaultHome())
         o.put("model", Build.MODEL ?: "")
         o.put("sdk", Build.VERSION.SDK_INT)
+        o.put("car", CarBus.status())
         return o
     }
 
@@ -384,9 +392,7 @@ class MainActivity : Activity() {
     }
 
     override fun onRequestPermissionsResult(rc: Int, p: Array<out String>, r: IntArray) {
-        super.onRequestPermissionsResult(rc, p, r)
-        pushStatus()
-        Hub.service?.forcePush()
+        super.onRequestPermissionsResult(rc, p, r); pushStatus(); Hub.service?.forcePush()
     }
 
     override fun onDestroy() {
