@@ -40,8 +40,7 @@ class MainActivity : Activity() {
         Thread.setDefaultUncaughtExceptionHandler { _, e ->
             val trace = android.util.Log.getStackTraceString(e)
             try { File(getExternalFilesDir(null), "crash.txt").writeText(trace) } catch (_: Exception) {}
-            startActivity(Intent(this, CrashActivity::class.java).putExtra("trace", trace)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+            startActivity(Intent(this, CrashActivity::class.java).putExtra("trace", trace).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
             android.os.Process.killProcess(android.os.Process.myPid())
         }
         web = WebView(this)
@@ -76,12 +75,9 @@ class MainActivity : Activity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        if (CarBus.reverse && keyCode != KeyEvent.KEYCODE_VOLUME_UP && keyCode != KeyEvent.KEYCODE_VOLUME_DOWN) {
-            return super.onKeyDown(keyCode, event)
-        }
+        if (CarBus.reverse && keyCode != KeyEvent.KEYCODE_VOLUME_UP && keyCode != KeyEvent.KEYCODE_VOLUME_DOWN) return super.onKeyDown(keyCode, event)
         when (keyCode) {
-            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK,
-            KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE -> { Hub.service?.media("playpause"); return true }
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE -> { Hub.service?.media("playpause"); return true }
             KeyEvent.KEYCODE_MEDIA_NEXT -> { Hub.service?.media("next"); return true }
             KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { Hub.service?.media("prev"); return true }
             KeyEvent.KEYCODE_VOLUME_UP -> { Hub.service?.nudgeVolume(5); return true }
@@ -94,10 +90,7 @@ class MainActivity : Activity() {
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
         when (keyCode) {
-            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY,
-            KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_PREVIOUS,
-            KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE,
-            KeyEvent.KEYCODE_VOICE_ASSIST, KeyEvent.KEYCODE_SEARCH -> return true
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE, KeyEvent.KEYCODE_VOICE_ASSIST, KeyEvent.KEYCODE_SEARCH -> return true
         }
         return super.onKeyUp(keyCode, event)
     }
@@ -107,65 +100,39 @@ class MainActivity : Activity() {
         catch (e: Exception) { Toast.makeText(this, "Голосовой ассистент не найден", Toast.LENGTH_SHORT).show() }
     }
 
-    private fun granted(p: String): Boolean =
-        try { checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED } catch (e: Exception) { false }
+    private fun granted(p: String): Boolean = try { checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED } catch (e: Exception) { false }
 
     private fun requestStartupPerms() {
         if (permsAsked) return
         permsAsked = true
         val need = mutableListOf<String>()
-        if (Build.VERSION.SDK_INT >= 31 && !granted(android.Manifest.permission.BLUETOOTH_CONNECT))
-            need.add(android.Manifest.permission.BLUETOOTH_CONNECT)
+        if (Build.VERSION.SDK_INT >= 31 && !granted(android.Manifest.permission.BLUETOOTH_CONNECT)) need.add(android.Manifest.permission.BLUETOOTH_CONNECT)
         if (Build.VERSION.SDK_INT >= 33) {
             if (!granted(android.Manifest.permission.POST_NOTIFICATIONS)) need.add(android.Manifest.permission.POST_NOTIFICATIONS)
             if (!granted(android.Manifest.permission.READ_MEDIA_IMAGES)) need.add(android.Manifest.permission.READ_MEDIA_IMAGES)
             if (!granted(android.Manifest.permission.READ_MEDIA_AUDIO)) need.add(android.Manifest.permission.READ_MEDIA_AUDIO)
-        } else if (Build.VERSION.SDK_INT < 30 && !granted(android.Manifest.permission.READ_EXTERNAL_STORAGE)) {
-            need.add(android.Manifest.permission.READ_EXTERNAL_STORAGE)
-        }
+        } else if (Build.VERSION.SDK_INT < 30 && !granted(android.Manifest.permission.READ_EXTERNAL_STORAGE)) need.add(android.Manifest.permission.READ_EXTERNAL_STORAGE)
         if (need.isNotEmpty()) try { requestPermissions(need.toTypedArray(), 9) } catch (e: Exception) {}
     }
 
     fun hasBluetooth(): Boolean = Build.VERSION.SDK_INT < 31 || granted(android.Manifest.permission.BLUETOOTH_CONNECT)
-
     fun requestBluetoothSmart() {
-        if (Build.VERSION.SDK_INT >= 31 && !hasBluetooth()) {
-            try { requestPermissions(arrayOf(android.Manifest.permission.BLUETOOTH_CONNECT), 10) } catch (e: Exception) {}
-        } else {
-            Toast.makeText(this, "Bluetooth уже разрешён", Toast.LENGTH_SHORT).show()
-            try { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
-        }
+        if (Build.VERSION.SDK_INT >= 31 && !hasBluetooth()) { try { requestPermissions(arrayOf(android.Manifest.permission.BLUETOOTH_CONNECT), 10) } catch (e: Exception) {} }
+        else { Toast.makeText(this, "Bluetooth уже разрешён", Toast.LENGTH_SHORT).show(); try { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {} }
     }
 
-    private fun hasMediaPerms(): Boolean =
-        Build.VERSION.SDK_INT >= 33 && granted(android.Manifest.permission.READ_MEDIA_IMAGES) && granted(android.Manifest.permission.READ_MEDIA_AUDIO)
-
-    fun hasStorage(): Boolean = try {
-        when {
-            Build.VERSION.SDK_INT >= 30 -> Environment.isExternalStorageManager() || hasMediaPerms()
-            else -> granted(android.Manifest.permission.READ_EXTERNAL_STORAGE)
-        }
-    } catch (e: Exception) { false }
-
+    private fun hasMediaPerms(): Boolean = Build.VERSION.SDK_INT >= 33 && granted(android.Manifest.permission.READ_MEDIA_IMAGES) && granted(android.Manifest.permission.READ_MEDIA_AUDIO)
+    fun hasStorage(): Boolean = try { when { Build.VERSION.SDK_INT >= 30 -> Environment.isExternalStorageManager() || hasMediaPerms(); else -> granted(android.Manifest.permission.READ_EXTERNAL_STORAGE) } } catch (e: Exception) { false }
     fun requestStorageSmart() {
         if (Build.VERSION.SDK_INT >= 30) {
             if (!Environment.isExternalStorageManager()) {
-                try {
-                    startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    Toast.makeText(this, "Включи «Доступ ко всем файлам» и вернись назад", Toast.LENGTH_LONG).show()
-                    return
-                } catch (e: Exception) {}
+                try { startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); Toast.makeText(this, "Включи «Доступ ко всем файлам» и вернись назад", Toast.LENGTH_LONG).show(); return } catch (e: Exception) {}
                 try { startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return } catch (e: Exception) {}
             }
-            if (Build.VERSION.SDK_INT >= 33 && !hasMediaPerms()) {
-                try { requestPermissions(arrayOf(android.Manifest.permission.READ_MEDIA_IMAGES, android.Manifest.permission.READ_MEDIA_AUDIO), 8) } catch (e: Exception) {}
-                return
-            }
+            if (Build.VERSION.SDK_INT >= 33 && !hasMediaPerms()) { try { requestPermissions(arrayOf(android.Manifest.permission.READ_MEDIA_IMAGES, android.Manifest.permission.READ_MEDIA_AUDIO), 8) } catch (e: Exception) {}; return }
             openAppDetails("Доступ к памяти уже есть")
         } else {
-            if (!granted(android.Manifest.permission.READ_EXTERNAL_STORAGE)) {
-                try { requestPermissions(arrayOf(android.Manifest.permission.READ_EXTERNAL_STORAGE), 8) } catch (e: Exception) {}
-            } else openAppDetails("Доступ к памяти уже есть")
+            if (!granted(android.Manifest.permission.READ_EXTERNAL_STORAGE)) { try { requestPermissions(arrayOf(android.Manifest.permission.READ_EXTERNAL_STORAGE), 8) } catch (e: Exception) {} } else openAppDetails("Доступ к памяти уже есть")
         }
     }
 
@@ -174,27 +141,15 @@ class MainActivity : Activity() {
         val s = try { Settings.Secure.getString(contentResolver, "enabled_accessibility_services") ?: "" } catch (e: Exception) { "" }
         return s.contains(flat) || FlowAccessibilityService.connected
     }
-
     fun requestAccessibilitySmart() {
         if (isAccessibilityEnabled()) { openAppDetails("Спец. возможности уже включены"); return }
-        if (Build.VERSION.SDK_INT >= 33 && !accHintShown) {
-            accHintShown = true
-            Toast.makeText(this, "Если тумблер серый: меню ⋮ вверху → «Разрешить ограниченные настройки». Потом нажми «Открыть» ещё раз.", Toast.LENGTH_LONG).show()
-            openAppDetails(null); return
-        }
+        if (Build.VERSION.SDK_INT >= 33 && !accHintShown) { accHintShown = true; Toast.makeText(this, "Если тумблер серый: меню ⋮ вверху → «Разрешить ограниченные настройки». Потом нажми «Открыть» ещё раз.", Toast.LENGTH_LONG).show(); openAppDetails(null); return }
         try { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
     }
-
     fun requestLocationSmart() {
-        if (granted(android.Manifest.permission.ACCESS_FINE_LOCATION)) {
-            try { startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
-        } else {
-            val p = mutableListOf(android.Manifest.permission.ACCESS_FINE_LOCATION)
-            if (Build.VERSION.SDK_INT >= 33) p.add(android.Manifest.permission.POST_NOTIFICATIONS)
-            try { requestPermissions(p.toTypedArray(), 7) } catch (e: Exception) {}
-        }
+        if (granted(android.Manifest.permission.ACCESS_FINE_LOCATION)) { try { startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {} }
+        else { val p = mutableListOf(android.Manifest.permission.ACCESS_FINE_LOCATION); if (Build.VERSION.SDK_INT >= 33) p.add(android.Manifest.permission.POST_NOTIFICATIONS); try { requestPermissions(p.toTypedArray(), 7) } catch (e: Exception) {} }
     }
-
     private fun openAppDetails(msg: String?) {
         if (msg != null) Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         try { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
@@ -217,8 +172,7 @@ class MainActivity : Activity() {
         val sr = 22050; val n = sr * ms / 1000; val data = ByteArray(44 + n * 2)
         fun le(v: Int, o: Int) { data[o] = (v and 255).toByte(); data[o + 1] = ((v shr 8) and 255).toByte() }
         fun le4(v: Int, o: Int) { le(v, o); le(v shr 16, o + 2) }
-        "RIFF".toByteArray().copyInto(data, 0); le4(36 + n * 2, 4)
-        "WAVE".toByteArray().copyInto(data, 8); "fmt ".toByteArray().copyInto(data, 12)
+        "RIFF".toByteArray().copyInto(data, 0); le4(36 + n * 2, 4); "WAVE".toByteArray().copyInto(data, 8); "fmt ".toByteArray().copyInto(data, 12)
         le4(16, 16); le(1, 20); le(1, 22); le4(sr, 24); le4(sr * 2, 28); le(2, 32); le(16, 34)
         "data".toByteArray().copyInto(data, 36); le4(n * 2, 40)
         for (i in 0 until n) {
@@ -230,13 +184,11 @@ class MainActivity : Activity() {
     }
 
     fun beep(kind: String) {
+        Hub.service?.soundPlayed()
         val p = pool ?: return
         try {
             when (kind) {
-                "alert" -> {
-                    p.play(sounds["alert"] ?: 0, 1f, 1f, 1, 0, 1f)
-                    Hub.main.postDelayed({ try { p.play(sounds["alert2"] ?: 0, 1f, 1f, 1, 0, 1f) } catch (e: Exception) {} }, 170)
-                }
+                "alert" -> { p.play(sounds["alert"] ?: 0, 1f, 1f, 1, 0, 1f); Hub.main.postDelayed({ try { p.play(sounds["alert2"] ?: 0, 1f, 1f, 1, 0, 1f) } catch (e: Exception) {} }, 170) }
                 "soft" -> p.play(sounds["soft"] ?: 0, 1f, 1f, 1, 0, 1f)
                 else -> p.play(sounds["tick"] ?: 0, 1f, 1f, 1, 0, 1f)
             }
@@ -250,28 +202,21 @@ class MainActivity : Activity() {
             val mp = MediaPlayer()
             mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
             val f = File(filesDir, "greet.mp3")
-            if (f.exists()) mp.setDataSource(f.path)
-            else { val afd = assets.openFd("greet.mp3"); mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length); afd.close() }
+            if (f.exists()) mp.setDataSource(f.path) else { val afd = assets.openFd("greet.mp3"); mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length); afd.close() }
             mp.setOnCompletionListener { it.release(); greetPlayer = null; Hub.service?.armResume(2500) }
             mp.setOnErrorListener { p, _, _ -> p.release(); greetPlayer = null; true }
             mp.prepare(); mp.start(); greetPlayer = mp
+            Hub.service?.soundPlayed()
         } catch (e: Exception) {}
     }
 
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent); pushStatus(); Hub.service?.forcePush(); Hub.service?.armResume(2500)
-    }
+    override fun onNewIntent(intent: Intent?) { super.onNewIntent(intent); pushStatus(); Hub.service?.forcePush(); Hub.service?.armResume(2500) }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
             Hub.service?.armResume(2600)
-            if (Build.VERSION.SDK_INT >= 30) {
-                window.insetsController?.apply {
-                    hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
-                    systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                }
-            }
+            if (Build.VERSION.SDK_INT >= 30) { window.insetsController?.apply { hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars()); systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE } }
         }
     }
 
@@ -280,21 +225,12 @@ class MainActivity : Activity() {
         val pm = packageManager
         var i = pm.getLaunchIntentForPackage(pkg)
         if (i == null) i = pm.getLeanbackLaunchIntentForPackage(pkg)
-        if (i == null) {
-            try {
-                val r = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).setPackage(pkg), 0)
-                val ai = r.firstOrNull()?.activityInfo
-                if (ai != null) i = Intent(Intent.ACTION_MAIN).setComponent(ComponentName(ai.packageName, ai.name))
-            } catch (e: Exception) {}
-        }
+        if (i == null) { try { val r = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).setPackage(pkg), 0); val ai = r.firstOrNull()?.activityInfo; if (ai != null) i = Intent(Intent.ACTION_MAIN).setComponent(ComponentName(ai.packageName, ai.name)) } catch (e: Exception) {} }
         if (i == null) return false
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
         return try { startActivity(i); Hub.service?.onAppLaunched(pkg); true } catch (e: Exception) { false }
     }
-
-    fun launchPackage(pkg: String) {
-        if (!tryStart(pkg)) Toast.makeText(this, "Не удалось запустить: $pkg", Toast.LENGTH_SHORT).show()
-    }
+    fun launchPackage(pkg: String) { if (!tryStart(pkg)) Toast.makeText(this, "Не удалось запустить: $pkg", Toast.LENGTH_SHORT).show() }
 
     fun launchApp(key: String) {
         val cfg = Config.obj(this)
@@ -302,17 +238,12 @@ class MainActivity : Activity() {
         if (custom.isNotBlank() && tryStart(custom)) return
         when (key) {
             "home" -> { goStock(); return }
-            "settings" -> {
-                if (listOf("com.teyes.settings", "com.teyes.carsettings", "com.teyes.factorysettings").any { tryStart(it) }) return
-                try { startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
-                return
-            }
+            "settings" -> { if (listOf("com.teyes.settings", "com.teyes.carsettings", "com.teyes.factorysettings").any { tryStart(it) }) return; try { startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}; return }
             "bt" -> {
                 val bm = cfg.optJSONObject("pkg")?.optString("btmusic", "") ?: ""
                 if (bm.isNotBlank() && tryStart(bm)) return
                 if (listOf("com.teyes.btmusic", "com.teyes.bluetooth", "com.teyes.bt", "com.teyes.btphone").any { tryStart(it) }) return
-                try { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
-                return
+                try { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}; return
             }
         }
         val cands = when (key) {
@@ -327,32 +258,14 @@ class MainActivity : Activity() {
         Toast.makeText(this, "Приложение не найдено — выбери его в настройках", Toast.LENGTH_LONG).show()
     }
 
-    private fun stockHomePkg(): String? = try {
-        packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
-            .firstOrNull { it.activityInfo.packageName != packageName }?.activityInfo?.packageName
-    } catch (e: Exception) { null }
-
-    fun isDefaultHome(): Boolean = try {
-        packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)?.activityInfo?.packageName == packageName
-    } catch (e: Exception) { false }
-
+    private fun stockHomePkg(): String? = try { packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0).firstOrNull { it.activityInfo.packageName != packageName }?.activityInfo?.packageName } catch (e: Exception) { null }
+    fun isDefaultHome(): Boolean = try { packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)?.activityInfo?.packageName == packageName } catch (e: Exception) { false }
     fun goStock() {
-        Hub.service?.suppressReturn(60000)
-        val pkg = stockHomePkg()
-        if (pkg != null) {
-            try { startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
-        } else Toast.makeText(this, "Штатный лаунчер не найден", Toast.LENGTH_SHORT).show()
+        Hub.service?.suppressReturn(60000); val pkg = stockHomePkg()
+        if (pkg != null) { try { startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {} } else Toast.makeText(this, "Штатный лаунчер не найден", Toast.LENGTH_SHORT).show()
     }
-
-    fun openHomeSettings() {
-        try { startActivity(Intent("android.settings.HOME_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-        catch (e: Exception) { try { startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
-    }
-
-    fun bringToFront() {
-        if (CarBus.reverse) return
-        try { startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) } catch (e: Exception) {}
-    }
+    fun openHomeSettings() { try { startActivity(Intent("android.settings.HOME_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { try { startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} } }
+    fun bringToFront() { if (CarBus.reverse) return; try { startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) } catch (e: Exception) {} }
 
     fun statusJson(): JSONObject {
         val o = JSONObject()
@@ -372,34 +285,14 @@ class MainActivity : Activity() {
         o.put("car", CarBus.status())
         return o
     }
-
-    private fun pushStatus() {
-        if (loaded) web.evaluateJavascript("window.TeyesFlow && TeyesFlow.status(" + statusJson() + ")", null)
-    }
+    private fun pushStatus() { if (loaded) web.evaluateJavascript("window.TeyesFlow && TeyesFlow.status(" + statusJson() + ")", null) }
 
     override fun onResume() {
         super.onResume()
-        pushStatus()
-        Hub.service?.forcePush()
-        Hub.service?.onTopPackage(packageName)
-        Hub.service?.armResume(2600)
+        pushStatus(); Hub.service?.forcePush(); Hub.service?.onTopPackage(packageName); Hub.service?.armResume(2600)
         Hub.main.postDelayed({ requestStartupPerms() }, 700)
-        window.decorView.systemUiVisibility = (
-            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_FULLSCREEN
-        )
+        window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_FULLSCREEN)
     }
-
-    override fun onRequestPermissionsResult(rc: Int, p: Array<out String>, r: IntArray) {
-        super.onRequestPermissionsResult(rc, p, r); pushStatus(); Hub.service?.forcePush()
-    }
-
-    override fun onDestroy() {
-        Hub.activity = null
-        try { greetPlayer?.release() } catch (e: Exception) {}
-        try { pool?.release() } catch (e: Exception) {}
-        greetPlayer = null; pool = null
-        super.onDestroy()
-    }
+    override fun onRequestPermissionsResult(rc: Int, p: Array<out String>, r: IntArray) { super.onRequestPermissionsResult(rc, p, r); pushStatus(); Hub.service?.forcePush() }
+    override fun onDestroy() { Hub.activity = null; try { greetPlayer?.release() } catch (e: Exception) {}; try { pool?.release() } catch (e: Exception) {}; greetPlayer = null; pool = null; super.onDestroy() }
 }
