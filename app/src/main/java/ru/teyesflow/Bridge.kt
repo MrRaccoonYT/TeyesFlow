@@ -30,9 +30,10 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun soft() { Hub.main.post { a.beep("soft") } }
     @JavascriptInterface fun alert() { Hub.main.post { a.beep("alert") } }
     @JavascriptInterface fun armResume() { Hub.main.post { Hub.service?.armResume(6000) } }
-    @JavascriptInterface fun dismissRadar() {
-        Hub.main.post { FlowNotificationListener.radarActive = false; Hub.service?.onRadarFinished(); Hub.service?.forcePush() }
-    }
+    @JavascriptInterface fun soundPlayed() { Hub.main.post { Hub.service?.soundPlayed() } }
+    @JavascriptInterface fun mediaDebug(): String = Hub.service?.mediaDebug() ?: "{}"
+    @JavascriptInterface fun openSource() { Hub.main.post { Hub.service?.openSource() } }
+    @JavascriptInterface fun dismissRadar() { Hub.main.post { FlowNotificationListener.radarActive = false; Hub.service?.onRadarFinished(); Hub.service?.forcePush() } }
 
     @JavascriptInterface fun carStatus(): String = CarBus.status().toString()
     @JavascriptInterface fun canLog(): String = CarBus.logJson()
@@ -49,10 +50,7 @@ class Bridge(private val a: MainActivity) {
                 val pkg = ai.packageName
                 if (pkg == a.packageName || !seen.add(pkg)) continue
                 val launchable = pm.getLaunchIntentForPackage(pkg) != null
-                val interesting = pkg.contains("teyes") || pkg.contains("radio") || pkg.contains("music") ||
-                    pkg.contains("video") || pkg.contains("bluetooth") || pkg.contains("bt") ||
-                    pkg.contains("navi") || pkg.contains("player") || pkg.contains("radar") ||
-                    pkg.contains("strelka") || pkg.contains("cam")
+                val interesting = pkg.contains("teyes") || pkg.contains("radio") || pkg.contains("music") || pkg.contains("video") || pkg.contains("bluetooth") || pkg.contains("bt") || pkg.contains("navi") || pkg.contains("player") || pkg.contains("radar") || pkg.contains("strelka") || pkg.contains("cam")
                 if (!launchable && !interesting) continue
                 val label = try { pm.getApplicationLabel(ai).toString() } catch (e: Exception) { pkg }
                 if (label.isBlank()) continue
@@ -69,14 +67,9 @@ class Bridge(private val a: MainActivity) {
 
     private fun iconOf(pkg: String): String = try {
         val d = a.packageManager.getApplicationIcon(pkg)
-        val bmp = if (d is BitmapDrawable && d.bitmap != null) d.bitmap else {
-            val b = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888)
-            val c = Canvas(b); d.setBounds(0, 0, 48, 48); d.draw(c); b
-        }
-        val small = Bitmap.createScaledBitmap(bmp, 48, 48, true)
-        val bs = ByteArrayOutputStream()
-        small.compress(Bitmap.CompressFormat.PNG, 70, bs)
-        Base64.encodeToString(bs.toByteArray(), Base64.NO_WRAP)
+        val bmp = if (d is BitmapDrawable && d.bitmap != null) d.bitmap else { val b = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888); val c = Canvas(b); d.setBounds(0, 0, 48, 48); d.draw(c); b }
+        val small = Bitmap.createScaledBitmap(bmp, 48, 48, true); val bs = ByteArrayOutputStream()
+        small.compress(Bitmap.CompressFormat.PNG, 70, bs); Base64.encodeToString(bs.toByteArray(), Base64.NO_WRAP)
     } catch (e: Exception) { "" }
 
     @JavascriptInterface fun launchPackage(pkg: String) { Hub.main.post { a.launchPackage(pkg) } }
@@ -98,10 +91,7 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface fun requestWrite() { a.startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + a.packageName))) }
     @JavascriptInterface fun openBattery() { a.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
     @JavascriptInterface fun openAppInfo() { a.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.packageName))) }
-    @JavascriptInterface fun openAutostart() {
-        if (!(a.tryStart("com.teyes.settings") || a.tryStart("com.teyes.carsettings")))
-            a.startActivity(Intent(Settings.ACTION_SETTINGS))
-    }
+    @JavascriptInterface fun openAutostart() { if (!(a.tryStart("com.teyes.settings") || a.tryStart("com.teyes.carsettings"))) a.startActivity(Intent(Settings.ACTION_SETTINGS)) }
     @JavascriptInterface fun toast(m: String) { Hub.main.post { Toast.makeText(a, m, Toast.LENGTH_SHORT).show() } }
     @JavascriptInterface fun startDataService() { Hub.main.post { a.startForegroundService(Intent(a, DataService::class.java)) } }
     @JavascriptInterface fun stopDataService() { Hub.main.post { a.stopService(Intent(a, DataService::class.java)) } }
@@ -109,73 +99,43 @@ class Bridge(private val a: MainActivity) {
 
     @JavascriptInterface fun getRoots(): String {
         val arr = JSONArray(); val seen = HashSet<String>()
-        fun add(f: File?, label: String) {
-            if (f == null) return
-            try {
-                if (!f.exists() || !f.canRead() || !seen.add(f.absolutePath)) return
-                val o = JSONObject(); o.put("path", f.absolutePath); o.put("label", label); arr.put(o)
-            } catch (e: Exception) {}
-        }
+        fun add(f: File?, label: String) { if (f == null) return; try { if (!f.exists() || !f.canRead() || !seen.add(f.absolutePath)) return; val o = JSONObject(); o.put("path", f.absolutePath); o.put("label", label); arr.put(o) } catch (e: Exception) {} }
         add(Environment.getExternalStorageDirectory(), "Память устройства")
-        try {
-            File("/storage").listFiles()?.forEach { f ->
-                if (f.isDirectory && f.canRead() && f.name != "self" && f.name != "emulated") add(f, "USB / " + f.name)
-            }
-        } catch (e: Exception) {}
-        try {
-            a.getExternalFilesDirs(null)?.forEach { f ->
-                if (f != null) add(File(f.absolutePath.substringBefore("/Android/")), "Накопитель")
-            }
-        } catch (e: Exception) {}
-        add(File("/sdcard"), "sdcard")
-        add(a.getExternalFilesDir(null), "Папка приложения")
-        add(a.filesDir, "Внутренняя память")
+        try { File("/storage").listFiles()?.forEach { f -> if (f.isDirectory && f.canRead() && f.name != "self" && f.name != "emulated") add(f, "USB / " + f.name) } } catch (e: Exception) {}
+        try { a.getExternalFilesDirs(null)?.forEach { f -> if (f != null) add(File(f.absolutePath.substringBefore("/Android/")), "Накопитель") } } catch (e: Exception) {}
+        add(File("/sdcard"), "sdcard"); add(a.getExternalFilesDir(null), "Папка приложения"); add(a.filesDir, "Внутренняя память")
         return arr.toString()
     }
 
     @JavascriptInterface fun listDir(path: String, kind: String): String {
         val o = JSONObject(); val dir = File(path)
-        o.put("path", dir.absolutePath)
-        o.put("parent", dir.parentFile?.absolutePath ?: "")
-        o.put("storage", a.hasStorage())
+        o.put("path", dir.absolutePath); o.put("parent", dir.parentFile?.absolutePath ?: ""); o.put("storage", a.hasStorage())
         val entries = JSONArray()
         try {
             val files = dir.listFiles()?.toList() ?: emptyList()
-            val sorted = files.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
-            var n = 0
+            val sorted = files.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() })); var n = 0
             for (f in sorted) {
                 if (n >= 400) break
                 if (f.name.startsWith(".")) continue
-                if (f.isDirectory) {
-                    val e = JSONObject(); e.put("name", f.name); e.put("path", f.absolutePath); e.put("dir", true); e.put("size", 0)
-                    entries.put(e); n++
-                } else {
+                if (f.isDirectory) { val e = JSONObject(); e.put("name", f.name); e.put("path", f.absolutePath); e.put("dir", true); e.put("size", 0); entries.put(e); n++ }
+                else {
                     val ext = f.extension.lowercase()
                     val ok = when (kind) { "image" -> ext in IMG; "audio" -> ext in AUD; else -> true }
                     if (!ok) continue
-                    val e = JSONObject(); e.put("name", f.name); e.put("path", f.absolutePath); e.put("dir", false); e.put("size", f.length())
-                    entries.put(e); n++
+                    val e = JSONObject(); e.put("name", f.name); e.put("path", f.absolutePath); e.put("dir", false); e.put("size", f.length()); entries.put(e); n++
                 }
             }
         } catch (e: Exception) { o.put("error", "Нет доступа") }
-        o.put("entries", entries)
-        return o.toString()
+        o.put("entries", entries); return o.toString()
     }
 
     @JavascriptInterface fun useFile(path: String, kind: String): String = try {
         val src = File(path)
         if (!src.exists() || src.length() > 20L * 1024 * 1024) ""
-        else {
-            val dst = File(a.filesDir, if (kind == "audio") "greet.mp3" else "bg.jpg")
-            src.inputStream().use { i -> dst.outputStream().use { i.copyTo(it) } }
-            if (kind == "audio") "ok" else "data:image/jpeg;base64," + Base64.encodeToString(dst.readBytes(), Base64.NO_WRAP)
-        }
+        else { val dst = File(a.filesDir, if (kind == "audio") "greet.mp3" else "bg.jpg"); src.inputStream().use { i -> dst.outputStream().use { i.copyTo(it) } }; if (kind == "audio") "ok" else "data:image/jpeg;base64," + Base64.encodeToString(dst.readBytes(), Base64.NO_WRAP) }
     } catch (e: Exception) { "" }
 
-    @JavascriptInterface fun getBackground(): String = try {
-        val f = File(a.filesDir, "bg.jpg")
-        if (!f.exists()) "" else "data:image/jpeg;base64," + Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)
-    } catch (e: Exception) { "" }
+    @JavascriptInterface fun getBackground(): String = try { val f = File(a.filesDir, "bg.jpg"); if (!f.exists()) "" else "data:image/jpeg;base64," + Base64.encodeToString(f.readBytes(), Base64.NO_WRAP) } catch (e: Exception) { "" }
     @JavascriptInterface fun clearBackground() { try { File(a.filesDir, "bg.jpg").delete() } catch (e: Exception) {} }
     @JavascriptInterface fun hasGreeting(): Boolean = File(a.filesDir, "greet.mp3").exists()
     @JavascriptInterface fun clearGreeting() { try { File(a.filesDir, "greet.mp3").delete() } catch (e: Exception) {} }
