@@ -150,11 +150,9 @@ class DataService : Service() {
 
     private fun legacyCommand(cmd: String) {
         try { sendBroadcast(Intent("com.android.music.musicservicecommand").putExtra("command", cmd)) } catch (e: Exception) {}
-        try { sendBroadcast(Intent("com.android.music.musicservicecommand.play")) } catch (e: Exception) {}
         try {
             val code = when (cmd) { "next" -> KeyEvent.KEYCODE_MEDIA_NEXT; "prev" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS; "pause" -> KeyEvent.KEYCODE_MEDIA_PAUSE; else -> KeyEvent.KEYCODE_MEDIA_PLAY }
-            val i = Intent(Intent.ACTION_MEDIA_BUTTON).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_DOWN, code))
-            sendBroadcast(i)
+            sendBroadcast(Intent(Intent.ACTION_MEDIA_BUTTON).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_DOWN, code)))
             val receivers = packageManager.queryBroadcastReceivers(Intent(Intent.ACTION_MEDIA_BUTTON), 0)
             var n = 0
             for (r in receivers) {
@@ -190,9 +188,7 @@ class DataService : Service() {
         if (resumeAttempts >= 4 || now - lastResume < 1400) return
         resumeAttempts++; lastResume = now
         sendPlay()
-        if (resumeAttempts >= 3 && cfg.optBoolean("resumeRelaunch", false) && lastSourcePkg.isNotBlank()) {
-            Hub.activity?.tryStart(lastSourcePkg)
-        }
+        if (resumeAttempts >= 3 && cfg.optBoolean("resumeRelaunch", false) && lastSourcePkg.isNotBlank()) Hub.activity?.tryStart(lastSourcePkg)
     }
 
     private fun sunTimes(day: Int, la: Double, lo: Double) {
@@ -271,7 +267,7 @@ class DataService : Service() {
         o.put("Уведомление-медиа", FlowNotificationListener.mediaPkg.ifBlank { "—" })
         o.put("Трек из уведомления", FlowNotificationListener.mediaTitle.ifBlank { "—" })
         o.put("Уведомления доступны", FlowNotificationListener.connected)
-        o.put("Звук идёт (isMusicActive)", audio.isMusicActive)
+        o.put("Звук идёт", audio.isMusicActive)
         o.put("Режим аудио", audio.mode)
         o.put("Bluetooth подключён", btConnected())
         o.put("Активное приложение", topPkg.ifBlank { "—" })
